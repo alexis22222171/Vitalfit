@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eaf4e7">
+<title>VitalFit</title>
+<style>
+:root{--green:#397451;--mint:#dcefd8;--bg:#f1f7ee;--soft:#edf5e9;--ink:#355342}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+.app{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;background:var(--mint);padding:18px;border-radius:22px}
+.logo{font-size:48px}h1{font-size:29px;color:var(--green);margin:0}header p{font-size:13px;margin:4px 0 0}
+h2{margin:26px 4px 4px}.intro{margin:0 4px 18px;color:#66806f}
+.card{background:white;padding:19px;margin:14px 0;border-radius:20px;box-shadow:0 3px 14px #315b3210}
+h3{margin:0 0 10px;color:var(--green)}p{line-height:1.45}
+button,.photo-label{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:#79b98b;color:white;font-size:16px;font-weight:650;text-align:center;margin-top:10px;cursor:pointer}
+button.secondary{background:#e8f2e5;color:var(--green)}
+button:active{transform:scale(.99)}
+.progress{height:12px;background:#e6eee2;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#76b98a;transition:width .2s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:#f4f8f1;border-radius:14px;padding:12px}.stat strong{display:block;font-size:20px;color:var(--green)}
+#preview{width:100%;max-height:300px;object-fit:contain;border-radius:16px;margin-top:12px}
+.small{font-size:12px;color:#718477}.exercise{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf2eb}.exercise:last-child{border:0}.exercise button{width:auto;min-width:130px;margin:0;padding:10px;font-size:14px}
+.message{text-align:center;color:#568366;padding:14px}footer{text-align:center;font-size:12px;padding:18px;color:#718477}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="logo">🥑</div><div><h1>VitalFit</h1><p>Manger mieux. Bouger. Se sentir bien.</p></div></header>
+<h2>Bonjour ! 🌿</h2><p class="intro">Aujourd'hui, prenons soin de toi à ton rythme.</p>
+
+<section class="card">
+<h3>🥗 Mon alimentation</h3>
+<p>Mon repère : 30 g de glucides nets par jour</p>
+<div class="progress"><div class="bar" id="carbBar"></div></div>
+<div class="stats">
+<div class="stat"><strong id="carbValue">0 / 30 g</strong><span class="small">Glucides nets</span></div>
+<div class="stat"><strong id="waterValue">0</strong><span class="small">Verres d'eau</span></div>
+</div>
+<button class="secondary" id="carbMinus">− 1 g</button>
+<button id="carbPlus">+ 1 g</button>
+<p class="small">Compteur de démonstration : saisis les valeurs estimées de ton repas avec les boutons. L'analyse automatique par IA n'est pas encore connectée.</p>
+<label class="photo-label" for="mealPhoto">📸 Choisir une photo de mon repas</label>
+<input id="mealPhoto" type="file" accept="image/*" multiple hidden>
+<img id="preview" alt="Aperçu de la photo du repas" hidden>
+<p id="photoName" class="small"></p>
+<div class="card" style="margin-top:14px;background:#f8fbf6;box-shadow:none">
+  <h3>🔎 Résultat du repas</h3>
+  <p class="small">Les valeurs seront affichées ici après connexion d’un service d’analyse nutritionnelle par IA. Pour l’instant, aucune valeur n’est déduite des photos.</p>
+  <div class="stats">
+    <div class="stat"><strong>En attente</strong><span class="small">Calories</span></div>
+    <div class="stat"><strong>En attente</strong><span class="small">Protéines</span></div>
+    <div class="stat"><strong>En attente</strong><span class="small">Glucides nets</span></div>
+    <div class="stat"><strong>En attente</strong><span class="small">Lipides</span></div>
+    <div class="stat"><strong>En attente</strong><span class="small">Fibres</span></div>
+  </div>
+  <p class="small">💡 Une astuce adaptée au repas apparaîtra ici lorsque l’analyse sera activée.</p>
+</div>
+<button class="secondary" id="removePhoto" hidden>Supprimer la photo</button>
+</section>
+
+<section class="card">
+<h3>💧 Mon hydratation</h3>
+<p>Un verre à la fois, à ton rythme.</p>
+<button id="addWater">J'ai bu un verre</button>
+<button class="secondary" id="resetWater">Remettre le compteur à zéro</button>
+</section>
+
+<section class="card">
+<h3>🏋️ Ma séance</h3>
+<p>11 exercices · 8 répétitions chacun</p>
+<p class="small">Coche chaque exercice quand tu as terminé. Aucun comptage par caméra.</p>
+<div id="exerciseList"></div>
+<p id="exerciseProgress" class="small">0 / 11 exercices terminés</p>
+<button class="secondary" id="resetExercises">Réinitialiser la séance</button>
+</section>
+<p class="message">✨ Chaque petit pas compte. Fais à ton rythme !</p>
+<footer>VitalFit · Mon bien-être, à mon rythme 💚<br>Version personnelle de test</footer>
+</main>
+<script>
+const today = new Date().toLocaleDateString('fr-FR');
+const KEY = 'vitalfit-personal-v1';
+let state = {date:today, carbs:0, water:0, done:[]};
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (saved && saved.date === today) state = {...state, ...saved};
+} catch(e) {}
+function save(){ try{localStorage.setItem(KEY, JSON.stringify(state));}catch(e){} }
+function render(){
+  document.getElementById('carbValue').textContent = `${state.carbs} / 30 g`;
+  document.getElementById('carbBar').style.width = `${Math.min(100,state.carbs/30*100)}%`;
+  document.getElementById('waterValue').textContent = state.water;
+  document.getElementById('exerciseProgress').textContent = `${state.done.length} / 11 exercices terminés`;
+}
+document.getElementById('carbPlus').addEventListener('click',()=>{state.carbs++;save();render();});
+document.getElementById('carbMinus').addEventListener('click',()=>{state.carbs=Math.max(0,state.carbs-1);save();render();});
+document.getElementById('addWater').addEventListener('click',()=>{state.water++;save();render();});
+document.getElementById('resetWater').addEventListener('click',()=>{state.water=0;save();render();});
+const exercises = [
+"Soulevé de terre roumain avec deux haltères","Squat avec deux haltères",
+"Rowing penché avec haltères","Développé épaules (push press)",
+"Oiseau penché","Curl biceps alterné","Extension triceps au-dessus de la tête",
+"Rotation diagonale debout avec haltère","Halo avec haltère","Rotation douce du buste gauche-droite",
+"Extension alternée des bras vers l'avant, allongée sur le ventre"
+];
+function renderExercises(){
+  const list=document.getElementById('exerciseList');list.innerHTML='';
+  exercises.forEach((name,i)=>{
+    const row=document.createElement('div');row.className='exercise';
+    const label=document.createElement('span');label.textContent=`${i+1}. ${name} · 8 répétitions`;
+    const btn=document.createElement('button');btn.className=state.done.includes(i)?'secondary':'';
+    btn.textContent=state.done.includes(i)?'✓ Terminé':'Exercice terminé';
+    btn.addEventListener('click',()=>{
+      state.done=state.done.includes(i)?state.done.filter(x=>x!==i):[...state.done,i];
+      save();renderExercises();render();
+    });
+    row.append(label,btn);list.append(row);
+  });
+}
+document.getElementById('resetExercises').addEventListener('click',()=>{state.done=[];save();renderExercises();render();});
+const photoInput=document.getElementById('mealPhoto');
+const previews=document.getElementById('mealPreviews');
+let photoUrls=[];
+photoInput.addEventListener('change',()=>{
+  photoUrls.forEach(url=>URL.revokeObjectURL(url));
+  photoUrls=[];
+  previews.innerHTML='';
+  const files=Array.from(photoInput.files || []);
+  files.forEach(file=>{
+    const url=URL.createObjectURL(file);
+    photoUrls.push(url);
+    const img=document.createElement('img');
+    img.src=url; img.alt='Photo du repas';
+    img.style.cssText='width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin:5px 0';
+    previews.appendChild(img);
+  });
+  document.getElementById('photoName').textContent =
+    files.length ? `${files.length} photo(s) ajoutée(s) à ce repas.` : '';
+  document.getElementById('removePhoto').hidden=files.length===0;
+});
+document.getElementById('removePhoto').addEventListener('click',()=>{
+  photoInput.value='';
+  previews.innerHTML='';
+  document.getElementById('photoName').textContent='';
+  document.getElementById('removePhoto').hidden=true;
+  photoUrls.forEach(url=>URL.revokeObjectURL(url));
+  photoUrls=[];
+});
+render();renderExercises();
+</script>
+</body>
+</html>
