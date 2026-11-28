@@ -40,7 +40,7 @@ button:active{transform:scale(.99)}
 </div>
 <button class="secondary" id="carbMinus">− 1 g</button>
 <button id="carbPlus">+ 1 g</button>
-<p class="small">Compteur de démonstration : saisis les valeurs estimées de ton repas avec les boutons. L'analyse automatique par IA n'est pas encore connectée.</p>
+<p class="small">Le compteur se met à jour quand tu valides un repas. Les boutons servent seulement à corriger le total si besoin.</p>
 <label class="photo-label" for="mealPhoto">📸 Choisir une photo de mon repas</label>
 <input id="mealPhoto" type="file" accept="image/*" multiple hidden>
 <div id="mealPreviews" aria-live="polite"></div>
@@ -51,7 +51,7 @@ button:active{transform:scale(.99)}
   <input class="field" id="foodName" placeholder="Ex. : avocat" autocomplete="off">
   <label class="small" for="foodPortion">Quantité (g)</label>
   <input class="field" id="foodPortion" type="number" min="0" step="1" placeholder="Ex. : 100">
-  <p class="small">Renseigne les valeurs pour la quantité indiquée. Si tu ne les connais pas, laisse 0.</p>
+  <p class="small">Pour simplifier, indique les valeurs nutritionnelles pour 100 g. VitalFit les adaptera automatiquement à ta portion.</p>
   <div class="field-grid">
     <label>Calories (kcal)<input class="field" id="foodCalories" type="number" min="0" step="0.1" value="0"></label>
     <label>Protéines (g)<input class="field" id="foodProtein" type="number" min="0" step="0.1" value="0"></label>
@@ -64,6 +64,7 @@ button:active{transform:scale(.99)}
   <div class="stats">
     <div class="stat"><strong id="mealCalories">0</strong><span class="small">Calories · kcal</span></div>
     <div class="stat"><strong id="mealProtein">0 g</strong><span class="small">Protéines</span></div>
+    <div class="stat"><strong id="mealCarbs">0 g</strong><span class="small">Glucides totaux</span></div>
     <div class="stat"><strong id="mealNetCarbs">0 g</strong><span class="small">Glucides nets</span></div>
     <div class="stat"><strong id="mealFat">0 g</strong><span class="small">Lipides</span></div>
     <div class="stat"><strong id="mealFiber">0 g</strong><span class="small">Fibres</span></div>
@@ -165,10 +166,13 @@ document.getElementById('removePhoto').addEventListener('click',()=>{
 // Les aliments du repas restent en mémoire uniquement : aucun historique n'est créé.
 let mealFoods=[];
 const number = id => Math.max(0, Number(document.getElementById(id).value) || 0);
-const totals = () => mealFoods.reduce((t,f)=>({
-  calories:t.calories+f.calories, protein:t.protein+f.protein,
-  carbs:t.carbs+f.carbs, fiber:t.fiber+f.fiber, fat:t.fat+f.fat
-}),{calories:0,protein:0,carbs:0,fiber:0,fat:0});
+const totals = () => mealFoods.reduce((t,f)=>{
+  const factor=f.portion/100;
+  return {
+    calories:t.calories+f.calories*factor, protein:t.protein+f.protein*factor,
+    carbs:t.carbs+f.carbs*factor, fiber:t.fiber+f.fiber*factor, fat:t.fat+f.fat*factor
+  };
+},{calories:0,protein:0,carbs:0,fiber:0,fat:0});
 function renderMeal(){
   const list=document.getElementById('mealFoods');
   list.innerHTML='';
@@ -176,7 +180,8 @@ function renderMeal(){
     const row=document.createElement('div');row.className='meal-item';
     const name=document.createElement('strong');name.textContent=food.name;
     const details=document.createElement('p');details.className='small';
-    details.textContent=`${food.portion} g · ${food.calories} kcal · ${food.carbs} g glucides`;
+    const factor=food.portion/100;
+    details.textContent=`${food.portion} g · ${(food.calories*factor).toFixed(0)} kcal · ${(food.carbs*factor).toFixed(1)} g glucides`;
     const edit=document.createElement('button');edit.className='secondary';
     edit.textContent='Modifier';
     edit.addEventListener('click',()=>{
@@ -199,6 +204,7 @@ function renderMeal(){
   const t=totals();
   document.getElementById('mealCalories').textContent=Math.round(t.calories);
   document.getElementById('mealProtein').textContent=t.protein.toFixed(1)+' g';
+  document.getElementById('mealCarbs').textContent=t.carbs.toFixed(1)+' g';
   document.getElementById('mealNetCarbs').textContent=Math.max(0,t.carbs-t.fiber).toFixed(1)+' g';
   document.getElementById('mealFat').textContent=t.fat.toFixed(1)+' g';
   document.getElementById('mealFiber').textContent=t.fiber.toFixed(1)+' g';
@@ -223,7 +229,7 @@ document.getElementById('validateMeal').addEventListener('click',()=>{
     return;
   }
   const t=totals();
-  state.carbs+=Math.round(Math.max(0,t.carbs-t.fiber));
+  state.carbs=Math.round((state.carbs+Math.max(0,t.carbs-t.fiber))*10)/10;
   save();render();
   mealFoods=[];
   renderMeal();
