@@ -47,21 +47,8 @@ button:active{transform:scale(.99)}
 <p id="photoName" class="small">Tu peux choisir plusieurs photos à la fois. Elles restent sur cet appareil.</p>
 <div class="card" style="margin-top:14px;background:#f8fbf6;box-shadow:none">
   <h3>🍽️ Ajouter un aliment</h3>
-  <label class="small" for="foodPreset">Choisir un aliment courant (facultatif)</label>
-  <select class="field" id="foodPreset">
-    <option value="">Choisir dans la liste…</option>
-    <option value="egg">Œuf entier</option>
-    <option value="chicken">Poulet cuit</option>
-    <option value="salmon">Saumon cuit</option>
-    <option value="avocado">Avocat</option>
-    <option value="tomato">Tomate</option>
-    <option value="cucumber">Concombre</option>
-    <option value="lettuce">Salade verte</option>
-    <option value="broccoli">Brocoli cuit</option>
-    <option value="greekYogurt">Yaourt grec nature</option>
-    <option value="almonds">Amandes</option>
-  </select>
-  <p class="small">Choisis un aliment pour remplir automatiquement les valeurs moyennes, puis indique la quantité mangée.</p>
+  <p class="small">Appuie directement sur un aliment pour l’ajouter. La portion proposée est une estimation que tu pourras modifier ensuite.</p>
+  <div id="presetFoodButtons" class="field-grid" aria-label="Aliments courants"></div>
   <label class="small" for="foodName">Nom de l'aliment</label>
   <input class="field" id="foodName" placeholder="Ex. : avocat" autocomplete="off">
   <label class="small" for="foodPortion">Quantité (g)</label>
@@ -194,17 +181,18 @@ const commonFoods={
   greekYogurt:{name:'Yaourt grec nature',portion:150,calories:97,protein:9,carbs:3.9,fiber:0,fat:5},
   almonds:{name:'Amandes',portion:15,calories:579,protein:21.2,carbs:21.6,fiber:12.5,fat:49.9}
 };
-document.getElementById('foodPreset').addEventListener('change',event=>{
-  const food=commonFoods[event.target.value];
-  if(!food) return;
-  document.getElementById('foodName').value=food.name;
-  document.getElementById('foodPortion').value=food.portion;
-  document.getElementById('foodCalories').value=food.calories;
-  document.getElementById('foodProtein').value=food.protein;
-  document.getElementById('foodCarbs').value=food.carbs;
-  document.getElementById('foodFiber').value=food.fiber;
-  document.getElementById('foodFat').value=food.fat;
-  document.getElementById('mealMessage').textContent='Valeurs moyennes remplies. Vérifie la quantité et ajuste si besoin.';
+const presetButtons=document.getElementById('presetFoodButtons');
+Object.entries(commonFoods).forEach(([key,food])=>{
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='secondary';
+  btn.textContent=food.name;
+  btn.addEventListener('click',()=>{
+    mealFoods.push({name:food.name,portion:food.portion,calories:food.calories,protein:food.protein,carbs:food.carbs,fiber:food.fiber,fat:food.fat});
+    renderMeal();
+    document.getElementById('mealMessage').textContent=food.name+' ajouté ('+food.portion+' g). Tu peux modifier ou supprimer cet aliment.';
+  });
+  presetButtons.appendChild(btn);
 });
 // Les aliments du repas restent en mémoire uniquement : aucun historique n'est créé.
 let mealFoods=[];
