@@ -20,7 +20,7 @@ button.secondary{background:#e8f2e5;color:var(--green)}
 button:active{transform:scale(.99)}
 .progress{height:12px;background:#e6eee2;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#76b98a;transition:width .2s}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:#f4f8f1;border-radius:14px;padding:12px}.stat strong{display:block;font-size:20px;color:var(--green)}
-#preview{width:100%;max-height:300px;object-fit:contain;border-radius:16px;margin-top:12px}
+#mealPreviews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}#mealPreviews img{width:100%;height:150px;object-fit:cover;border-radius:14px}.field{display:block;width:100%;padding:13px;border:1px solid #dce8da;border-radius:12px;font:inherit;margin:7px 0 12px;background:#fff;color:var(--ink)}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field-grid label{font-size:13px;color:#66806f}.meal-item{padding:12px 0;border-bottom:1px solid #edf2eb}.meal-item:last-child{border:0}.meal-item button{margin-top:7px}
 .small{font-size:12px;color:#718477}.exercise{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf2eb}.exercise:last-child{border:0}.exercise button{width:auto;min-width:130px;margin:0;padding:10px;font-size:14px}
 .message{text-align:center;color:#568366;padding:14px}footer{text-align:center;font-size:12px;padding:18px;color:#718477}
 </style>
@@ -43,21 +43,35 @@ button:active{transform:scale(.99)}
 <p class="small">Compteur de démonstration : saisis les valeurs estimées de ton repas avec les boutons. L'analyse automatique par IA n'est pas encore connectée.</p>
 <label class="photo-label" for="mealPhoto">📸 Choisir une photo de mon repas</label>
 <input id="mealPhoto" type="file" accept="image/*" multiple hidden>
-<img id="preview" alt="Aperçu de la photo du repas" hidden>
-<p id="photoName" class="small"></p>
+<div id="mealPreviews" aria-live="polite"></div>
+<p id="photoName" class="small">Tu peux choisir plusieurs photos à la fois. Elles restent sur cet appareil.</p>
 <div class="card" style="margin-top:14px;background:#f8fbf6;box-shadow:none">
-  <h3>🔎 Résultat du repas</h3>
-  <p class="small">Les valeurs seront affichées ici après connexion d’un service d’analyse nutritionnelle par IA. Pour l’instant, aucune valeur n’est déduite des photos.</p>
-  <div class="stats">
-    <div class="stat"><strong>En attente</strong><span class="small">Calories</span></div>
-    <div class="stat"><strong>En attente</strong><span class="small">Protéines</span></div>
-    <div class="stat"><strong>En attente</strong><span class="small">Glucides nets</span></div>
-    <div class="stat"><strong>En attente</strong><span class="small">Lipides</span></div>
-    <div class="stat"><strong>En attente</strong><span class="small">Fibres</span></div>
+  <h3>🍽️ Ajouter un aliment</h3>
+  <label class="small" for="foodName">Nom de l'aliment</label>
+  <input class="field" id="foodName" placeholder="Ex. : avocat" autocomplete="off">
+  <label class="small" for="foodPortion">Quantité (g)</label>
+  <input class="field" id="foodPortion" type="number" min="0" step="1" placeholder="Ex. : 100">
+  <p class="small">Renseigne les valeurs pour la quantité indiquée. Si tu ne les connais pas, laisse 0.</p>
+  <div class="field-grid">
+    <label>Calories (kcal)<input class="field" id="foodCalories" type="number" min="0" step="0.1" value="0"></label>
+    <label>Protéines (g)<input class="field" id="foodProtein" type="number" min="0" step="0.1" value="0"></label>
+    <label>Glucides (g)<input class="field" id="foodCarbs" type="number" min="0" step="0.1" value="0"></label>
+    <label>Fibres (g)<input class="field" id="foodFiber" type="number" min="0" step="0.1" value="0"></label>
+    <label>Lipides (g)<input class="field" id="foodFat" type="number" min="0" step="0.1" value="0"></label>
   </div>
-  <p class="small">💡 Une astuce adaptée au repas apparaîtra ici lorsque l’analyse sera activée.</p>
+  <button id="addFood">Ajouter cet aliment</button>
+  <div id="mealFoods" aria-live="polite"></div>
+  <div class="stats">
+    <div class="stat"><strong id="mealCalories">0</strong><span class="small">Calories · kcal</span></div>
+    <div class="stat"><strong id="mealProtein">0 g</strong><span class="small">Protéines</span></div>
+    <div class="stat"><strong id="mealNetCarbs">0 g</strong><span class="small">Glucides nets</span></div>
+    <div class="stat"><strong id="mealFat">0 g</strong><span class="small">Lipides</span></div>
+    <div class="stat"><strong id="mealFiber">0 g</strong><span class="small">Fibres</span></div>
+  </div>
+  <button id="validateMeal" class="secondary">Valider le repas</button>
+  <p id="mealMessage" class="small" role="status">Les valeurs sont des estimations à saisir ou à vérifier.</p>
 </div>
-<button class="secondary" id="removePhoto" hidden>Supprimer la photo</button>
+<button class="secondary" id="removePhoto" hidden>Retirer les photos</button>
 </section>
 
 <section class="card">
@@ -128,24 +142,78 @@ photoInput.addEventListener('change',()=>{
   previews.innerHTML='';
   const files=Array.from(photoInput.files || []);
   files.forEach(file=>{
+    if(!file.type.startsWith('image/')) return;
     const url=URL.createObjectURL(file);
     photoUrls.push(url);
     const img=document.createElement('img');
-    img.src=url; img.alt='Photo du repas';
-    img.style.cssText='width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin:5px 0';
+    img.src=url; img.alt='Aperçu d’une photo du repas';
     previews.appendChild(img);
   });
   document.getElementById('photoName').textContent =
-    files.length ? `${files.length} photo(s) ajoutée(s) à ce repas.` : '';
+    files.length ? `${files.length} photo(s) ajoutée(s). Elles ne sont pas envoyées ni enregistrées.` : 'Tu peux choisir plusieurs photos à la fois.';
   document.getElementById('removePhoto').hidden=files.length===0;
 });
 document.getElementById('removePhoto').addEventListener('click',()=>{
   photoInput.value='';
   previews.innerHTML='';
-  document.getElementById('photoName').textContent='';
+  document.getElementById('photoName').textContent='Tu peux choisir plusieurs photos à la fois. Elles restent sur cet appareil.';
   document.getElementById('removePhoto').hidden=true;
   photoUrls.forEach(url=>URL.revokeObjectURL(url));
   photoUrls=[];
+});
+
+// Les aliments du repas restent en mémoire uniquement : aucun historique n'est créé.
+let mealFoods=[];
+const number = id => Math.max(0, Number(document.getElementById(id).value) || 0);
+const totals = () => mealFoods.reduce((t,f)=>({
+  calories:t.calories+f.calories, protein:t.protein+f.protein,
+  carbs:t.carbs+f.carbs, fiber:t.fiber+f.fiber, fat:t.fat+f.fat
+}),{calories:0,protein:0,carbs:0,fiber:0,fat:0});
+function renderMeal(){
+  const list=document.getElementById('mealFoods');
+  list.innerHTML='';
+  mealFoods.forEach((food,index)=>{
+    const row=document.createElement('div');row.className='meal-item';
+    const name=document.createElement('strong');name.textContent=food.name;
+    const details=document.createElement('p');details.className='small';
+    details.textContent=`${food.portion} g · ${food.calories} kcal · ${food.carbs} g glucides`;
+    const remove=document.createElement('button');remove.className='secondary';
+    remove.textContent='Supprimer';remove.setAttribute('aria-label',`Supprimer ${food.name}`);
+    remove.addEventListener('click',()=>{mealFoods.splice(index,1);renderMeal();});
+    row.append(name,details,remove);list.appendChild(row);
+  });
+  const t=totals();
+  document.getElementById('mealCalories').textContent=Math.round(t.calories);
+  document.getElementById('mealProtein').textContent=t.protein.toFixed(1)+' g';
+  document.getElementById('mealNetCarbs').textContent=Math.max(0,t.carbs-t.fiber).toFixed(1)+' g';
+  document.getElementById('mealFat').textContent=t.fat.toFixed(1)+' g';
+  document.getElementById('mealFiber').textContent=t.fiber.toFixed(1)+' g';
+}
+document.getElementById('addFood').addEventListener('click',()=>{
+  const name=document.getElementById('foodName').value.trim();
+  const portion=number('foodPortion');
+  if(!name || portion<=0){
+    document.getElementById('mealMessage').textContent='Indique simplement le nom de l’aliment et sa quantité en grammes.';
+    return;
+  }
+  mealFoods.push({name,portion,calories:number('foodCalories'),protein:number('foodProtein'),carbs:number('foodCarbs'),fiber:number('foodFiber'),fat:number('foodFat')});
+  document.getElementById('foodName').value='';
+  document.getElementById('foodPortion').value='';
+  ['foodCalories','foodProtein','foodCarbs','foodFiber','foodFat'].forEach(id=>document.getElementById(id).value='0');
+  document.getElementById('mealMessage').textContent='Aliment ajouté. Tu peux en ajouter un autre.';
+  renderMeal();
+});
+document.getElementById('validateMeal').addEventListener('click',()=>{
+  if(!mealFoods.length){
+    document.getElementById('mealMessage').textContent='Ajoute au moins un aliment avant de valider.';
+    return;
+  }
+  const t=totals();
+  state.carbs+=Math.round(Math.max(0,t.carbs-t.fiber));
+  save();render();
+  mealFoods=[];
+  renderMeal();
+  document.getElementById('mealMessage').textContent='Repas validé ! Le compteur de glucides nets a été mis à jour. Les aliments ne sont pas conservés.';
 });
 render();renderExercises();
 </script>
