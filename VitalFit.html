@@ -133,20 +133,48 @@ const exercises = [
 ];
 function exerciseArt(i){
  const poses=[
-  [`M42 54 L29 69 M42 54 L56 69`,`M42 54 L24 61 M42 54 L61 61`],
-  [`M42 54 L28 66 M42 54 L56 66`,`M42 54 L27 76 M42 54 L57 76`],
-  [`M42 54 L25 66 M42 54 L59 66`,`M42 54 L30 74 M42 54 L54 74`],
-  [`M42 54 L25 48 M42 54 L59 48`,`M42 54 L25 25 M42 54 L59 25`],
-  [`M42 54 L22 49 M42 54 L62 49`,`M42 54 L17 39 M42 54 L67 39`],
-  [`M42 54 L29 45 M42 54 L55 61`,`M42 54 L29 61 M42 54 L55 45`],
-  [`M42 54 L30 35 M42 54 L54 35`,`M42 54 L30 24 M42 54 L54 24`],
-  [`M42 54 L25 43 M42 54 L59 43`,`M42 54 L21 31 M42 54 L63 62`],
-  [`M42 54 L25 39 M42 54 L59 39`,`M42 54 L28 24 M42 54 L56 24`],
-  [`M42 54 L24 51 M42 54 L60 51`,`M42 54 L19 57 M42 54 L65 45`],
-  [`M42 54 L25 57 M42 54 L59 57`,`M42 54 L17 45 M42 54 L67 45`]
+  // hinge / deadlift
+  [{torso:"M35 27 L35 54",arms:"M35 32 L20 48 L20 61 M35 32 L50 48 L50 61",legs:"M35 54 L25 72 L24 91 M35 54 L46 72 L47 91",weights:true},
+   {torso:"M35 35 L49 56",arms:"M37 39 L26 58 L26 70 M39 40 L55 58 L55 70",legs:"M49 56 L39 73 L36 91 M49 56 L60 72 L63 91",weights:true}],
+  // squat
+  [{torso:"M35 27 L35 54",arms:"M35 32 L20 43 L20 55 M35 32 L50 43 L50 55",legs:"M35 54 L27 72 L27 91 M35 54 L44 72 L44 91",weights:true},
+   {torso:"M35 30 L35 49",arms:"M35 34 L20 45 L20 57 M35 34 L50 45 L50 57",legs:"M35 49 L19 62 L25 82 L25 91 M35 49 L51 62 L45 82 L45 91",weights:true}],
+  // row
+  [{torso:"M35 27 L35 54",arms:"M35 34 L20 46 L20 58 M35 34 L50 46 L50 58",legs:"M35 54 L25 72 L24 91 M35 54 L46 72 L47 91",weights:true},
+   {torso:"M35 36 L49 55",arms:"M38 40 L26 52 L29 62 M40 40 L56 52 L53 62",legs:"M49 55 L39 73 L37 91 M49 55 L60 73 L62 91",weights:true}],
+  // overhead press
+  [{torso:"M35 27 L35 57",arms:"M35 34 L20 42 L20 54 M35 34 L50 42 L50 54",legs:"M35 57 L26 75 L25 91 M35 57 L44 75 L45 91",weights:true},
+   {torso:"M35 27 L35 57",arms:"M35 32 L22 18 L22 8 M35 32 L48 18 L48 8",legs:"M35 57 L26 75 L25 91 M35 57 L44 75 L45 91",weights:true}],
+  // reverse fly
+  [{torso:"M35 27 L35 54",arms:"M35 34 L20 46 L20 58 M35 34 L50 46 L50 58",legs:"M35 54 L25 72 L24 91 M35 54 L46 72 L47 91",weights:true},
+   {torso:"M35 36 L49 55",arms:"M39 39 L17 34 L9 30 M39 39 L61 34 L69 30",legs:"M49 55 L39 73 L37 91 M49 55 L60 73 L62 91",weights:true}],
+  // biceps curl
+  [{torso:"M35 27 L35 57",arms:"M35 34 L23 49 L23 61 M35 34 L47 49 L47 61",legs:"M35 57 L26 75 L25 91 M35 57 L44 75 L45 91",weights:true},
+   {torso:"M35 27 L35 57",arms:"M35 34 L23 49 L31 34 M35 34 L47 49 L39 34",legs:"M35 57 L26 75 L25 91 M35 57 L44 75 L45 91",weights:true}],
+  // triceps overhead
+  [{torso:"M35 27 L35 57",arms:"M35 31 L25 17 L25 8 M35 31 L45 17 L45 8",legs:"M35 57 L26 75 L25 91 M35 57 L44 75 L45 91",weights:true},
+   {torso:"M35 27 L35 57",arms:"M35 31 L25 17 L31 30 M35 31 L45 17 L39 30",legs:"M35 57 L26 75 L25 91 M35 57 L44 75 L45 91",weights:true}],
+  // diagonal wood chop
+  [{torso:"M35 27 L35 57",arms:"M35 34 L23 42 L20 49 M35 34 L47 42 L50 49",legs:"M35 57 L26 75 L25 91 M35 57 L44 75 L45 91",weights:true},
+   {torso:"M35 27 L39 57",arms:"M39 34 L49 22 L57 17 M39 34 L53 24 L61 19",legs:"M39 57 L28 75 L27 91 M39 57 L48 75 L49 91",weights:true}],
+  // halo
+  [{torso:"M35 27 L35 57",arms:"M35 32 L24 23 L28 12 M35 32 L46 23 L42 12",legs:"M35 57 L26 75 L25 91 M35 57 L44 75 L45 91",weights:true},
+   {torso:"M35 27 L35 57",arms:"M35 32 L18 22 L25 8 M35 32 L52 22 L45 8",legs:"M35 57 L26 75 L25 91 M35 57 L44 75 L45 91",weights:true}],
+  // torso twist
+  [{torso:"M35 27 L35 57",arms:"M35 34 L23 43 L20 49 M35 34 L47 43 L50 49",legs:"M35 57 L26 75 L25 91 M35 57 L44 75 L45 91",weights:false},
+   {torso:"M35 27 L40 57",arms:"M40 34 L27 43 L24 49 M40 34 L52 43 L55 49",legs:"M40 57 L30 75 L29 91 M40 57 L49 75 L50 91",weights:false}],
+  // prone alternating arm raise
+  [{torso:"M14 56 L60 56",arms:"M23 56 L14 65 L9 65 M23 56 L28 65 L33 65",legs:"M60 56 L69 63 L78 63 M60 56 L69 69 L78 69",weights:false,lying:true},
+   {torso:"M14 56 L60 56",arms:"M23 56 L12 42 L6 36 M23 56 L28 65 L33 65",legs:"M60 56 L69 63 L78 63 M60 56 L69 69 L78 69",weights:false,lying:true}]
  ];
  const p=poses[i]||poses[0];
- return `<svg viewBox="0 0 84 92" role="img" aria-label="Illustration du mouvement en deux positions"><g fill="none" stroke="#397451" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="42" cy="17" r="7"/><path d="M42 25 L42 54 ${p[0]} M42 54 L31 78 M42 54 L53 78"/><path d="M8 44 L8 30 M4 34 L8 29 L12 34" stroke="#79b98b"/><path d="M76 44 L76 30 M72 34 L76 29 L80 34" stroke="#79b98b"/><path d="M42 25 L42 54 ${p[1]} M42 54 L31 78 M42 54 L53 78" opacity=".38"/></g><text x="42" y="89" font-size="7" text-anchor="middle" fill="#66806f">mouvement</text></svg>`;
+ const figure=(x,pose)=>{
+  const head=pose.lying?'<circle cx="10" cy="51" r="6"/>':'<circle cx="35" cy="17" r="7"/>';
+  const arms=pose.arms.split(" M").map((v,n)=>n===0?v:"M"+v).join(" ");
+  const weights=pose.weights?'<g fill="#79b98b" stroke="#397451" stroke-width="1.5"><rect x="14" y="58" width="12" height="5" rx="2"/><rect x="44" y="58" width="12" height="5" rx="2"/></g>':'';
+  return '<g transform="translate('+x+',0)" fill="none" stroke="#315f43" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+head+'<path d="'+pose.torso+' '+pose.arms+' '+pose.legs+'"/>'+weights+'</g>';
+ };
+ return '<svg viewBox="0 0 220 112" role="img" aria-label="Deux étapes du mouvement : départ puis exécution"><rect x="2" y="2" width="96" height="106" rx="10" fill="#ffffff" stroke="#dcebd8"/><rect x="122" y="2" width="96" height="106" rx="10" fill="#ffffff" stroke="#dcebd8"/><text x="50" y="13" text-anchor="middle" font-size="8" fill="#66806f" font-weight="bold">DÉPART</text><text x="170" y="13" text-anchor="middle" font-size="8" fill="#66806f" font-weight="bold">MOUVEMENT</text>'+figure(13,p[0])+'<path d="M101 52 L117 52 M112 47 L117 52 L112 57" fill="none" stroke="#79b98b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+figure(133,p[1])+'</svg>';
 }
 function playBravoSound(){
  try{
