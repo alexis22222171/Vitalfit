@@ -21,7 +21,7 @@ button:active{transform:scale(.99)}
 .progress{height:12px;background:#e6eee2;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#76b98a;transition:width .2s}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:#f4f8f1;border-radius:14px;padding:12px}.stat strong{display:block;font-size:20px;color:var(--green)}
 #mealPreviews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}#mealPreviews img{width:100%;height:150px;object-fit:cover;border-radius:14px}.field{display:block;width:100%;padding:13px;border:1px solid #dce8da;border-radius:12px;font:inherit;margin:7px 0 12px;background:#fff;color:var(--ink)}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field-grid label{font-size:13px;color:#66806f}.meal-item{padding:12px 0;border-bottom:1px solid #edf2eb}.meal-item:last-child{border:0}.meal-item button{margin-top:7px}
-.small{font-size:12px;color:#718477}.exercise{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf2eb}.exercise:last-child{border:0}.exercise button{width:auto;min-width:130px;margin:0;padding:10px;font-size:14px}
+.small{font-size:12px;color:#718477}.exercise{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid #edf2eb}.exercise:last-child{border:0}.exercise-art{width:92px;height:92px;background:#f1f7ee;border-radius:14px;display:grid;place-items:center}.exercise-art svg{width:82px;height:82px}.exercise-info{min-width:0}.exercise-info strong{display:block;line-height:1.3}.exercise-info p{font-size:13px;margin:6px 0;color:#66806f}.exercise-info button{width:auto;min-width:130px;margin:7px 0 0;padding:9px 12px;font-size:13px}.timer{background:#f1f7ee;border-radius:16px;padding:14px;margin:12px 0}.timer strong{font-size:28px;color:var(--green);font-variant-numeric:tabular-nums}.timer-controls{display:flex;gap:8px}.timer-controls button{flex:1;margin-top:8px;padding:10px}
 .message{text-align:center;color:#568366;padding:14px}footer{text-align:center;font-size:12px;padding:18px;color:#718477}
 </style>
 </head>
@@ -90,7 +90,8 @@ button:active{transform:scale(.99)}
 <section class="card">
 <h3>🏋️ Ma séance</h3>
 <p>11 exercices · 8 répétitions chacun</p>
-<p class="small">Coche chaque exercice quand tu as terminé. Aucun comptage par caméra.</p>
+<p class="small">Regarde le dessin et les conseils avant de commencer. Fais les mouvements lentement, sans forcer.</p>
+<div class="timer"><span class="small">Objectif de séance : 5 minutes</span><br><strong id="sessionTime">05:00</strong><div class="progress"><div class="bar" id="sessionBar"></div></div><div class="timer-controls"><button id="timerStart">Démarrer</button><button class="secondary" id="timerReset">Remettre à zéro</button></div><p class="small" id="timerNote">Le chronomètre continue après 5 minutes si nécessaire.</p></div>
 <div id="exerciseList"></div>
 <p id="exerciseProgress" class="small">0 / 11 exercices terminés</p>
 <button class="secondary" id="resetExercises">Réinitialiser la séance</button>
@@ -118,27 +119,66 @@ document.getElementById('carbMinus').addEventListener('click',()=>{state.carbs=M
 document.getElementById('addWater').addEventListener('click',()=>{state.water++;save();render();});
 document.getElementById('resetWater').addEventListener('click',()=>{state.water=0;save();render();});
 const exercises = [
-"Soulevé de terre roumain avec deux haltères","Squat avec deux haltères",
-"Rowing penché avec haltères","Développé épaules (push press)",
-"Oiseau penché","Curl biceps alterné","Extension triceps au-dessus de la tête",
-"Rotation diagonale debout avec haltère","Halo avec haltère","Rotation douce du buste gauche-droite",
-"Extension alternée des bras vers l'avant, allongée sur le ventre"
+["Soulevé de terre roumain avec deux haltères","Pieds largeur du bassin, genoux souples. Recule les hanches et incline le dos droit, puis redresse-toi en poussant les hanches vers l’avant."],
+["Squat avec deux haltères","Garde la poitrine ouverte. Plie les genoux et pousse les hanches vers l’arrière, puis pousse dans les pieds pour remonter."],
+["Rowing penché avec haltères","Penche le buste avec le dos droit. Tire les coudes vers l’arrière près du corps, puis tends doucement les bras."],
+["Développé épaules (push press)","Place les haltères près des épaules. Fléchis légèrement les genoux, pousse les haltères au-dessus de la tête, puis redescends."],
+["Oiseau penché","Buste incliné et dos droit. Ouvre les bras sur les côtés sans hausser les épaules, puis ramène-les doucement."],
+["Curl biceps alterné","Garde les coudes près du corps. Plie un coude pour remonter l’haltère vers l’épaule, puis alterne."],
+["Extension triceps au-dessus de la tête","Tiens un haltère à deux mains au-dessus de la tête. Plie les coudes pour descendre derrière la tête, puis tends-les."],
+["Rotation diagonale debout avec haltère","Tiens l’haltère à deux mains. Tourne doucement le buste en diagonale, sans mouvement brusque, puis reviens au centre."],
+["Halo avec haltère","Tiens un haltère près de la poitrine. Fais-le passer lentement autour de la tête, en gardant le buste stable."],
+["Rotation douce du buste gauche-droite","Debout, pieds stables et mains devant toi. Tourne doucement le buste à gauche puis à droite, sans forcer."],
+["Extension alternée des bras vers l'avant, allongée sur le ventre","Allonge-toi sur le ventre, front vers le sol. Soulève légèrement un bras vers l’avant, repose-le, puis alterne."]
 ];
-function renderExercises(){
-  const list=document.getElementById('exerciseList');list.innerHTML='';
-  exercises.forEach((name,i)=>{
-    const row=document.createElement('div');row.className='exercise';
-    const label=document.createElement('span');label.textContent=`${i+1}. ${name} · 8 répétitions`;
-    const btn=document.createElement('button');btn.className=state.done.includes(i)?'secondary':'';
-    btn.textContent=state.done.includes(i)?'✓ Terminé':'Exercice terminé';
-    btn.addEventListener('click',()=>{
-      state.done=state.done.includes(i)?state.done.filter(x=>x!==i):[...state.done,i];
-      save();renderExercises();render();
-    });
-    row.append(label,btn);list.append(row);
-  });
+function exerciseArt(i){
+ const poses=[
+  [`M42 54 L29 69 M42 54 L56 69`,`M42 54 L24 61 M42 54 L61 61`],
+  [`M42 54 L28 66 M42 54 L56 66`,`M42 54 L27 76 M42 54 L57 76`],
+  [`M42 54 L25 66 M42 54 L59 66`,`M42 54 L30 74 M42 54 L54 74`],
+  [`M42 54 L25 48 M42 54 L59 48`,`M42 54 L25 25 M42 54 L59 25`],
+  [`M42 54 L22 49 M42 54 L62 49`,`M42 54 L17 39 M42 54 L67 39`],
+  [`M42 54 L29 45 M42 54 L55 61`,`M42 54 L29 61 M42 54 L55 45`],
+  [`M42 54 L30 35 M42 54 L54 35`,`M42 54 L30 24 M42 54 L54 24`],
+  [`M42 54 L25 43 M42 54 L59 43`,`M42 54 L21 31 M42 54 L63 62`],
+  [`M42 54 L25 39 M42 54 L59 39`,`M42 54 L28 24 M42 54 L56 24`],
+  [`M42 54 L24 51 M42 54 L60 51`,`M42 54 L19 57 M42 54 L65 45`],
+  [`M42 54 L25 57 M42 54 L59 57`,`M42 54 L17 45 M42 54 L67 45`]
+ ];
+ const p=poses[i]||poses[0];
+ return `<svg viewBox="0 0 84 92" role="img" aria-label="Illustration du mouvement en deux positions"><g fill="none" stroke="#397451" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="42" cy="17" r="7"/><path d="M42 25 L42 54 ${p[0]} M42 54 L31 78 M42 54 L53 78"/><path d="M8 44 L8 30 M4 34 L8 29 L12 34" stroke="#79b98b"/><path d="M76 44 L76 30 M72 34 L76 29 L80 34" stroke="#79b98b"/><path d="M42 25 L42 54 ${p[1]} M42 54 L31 78 M42 54 L53 78" opacity=".38"/></g><text x="42" y="89" font-size="7" text-anchor="middle" fill="#66806f">mouvement</text></svg>`;
 }
+function renderExercises(){
+ const list=document.getElementById('exerciseList');list.innerHTML='';
+ exercises.forEach(([name,tip],i)=>{
+  const row=document.createElement('div');row.className='exercise';
+  const art=document.createElement('div');art.className='exercise-art';art.innerHTML=exerciseArt(i);
+  const info=document.createElement('div');info.className='exercise-info';
+  const title=document.createElement('strong');title.textContent=`${i+1}. ${name}`;
+  const desc=document.createElement('p');desc.textContent=tip;
+  const btn=document.createElement('button');btn.className=state.done.includes(i)?'secondary':'';
+  btn.textContent=state.done.includes(i)?'✓ Terminé · 8 répétitions':'Marquer terminé · 8 répétitions';
+  btn.addEventListener('click',()=>{state.done=state.done.includes(i)?state.done.filter(x=>x!==i):[...state.done,i];save();renderExercises();render();});
+  info.append(title,desc,btn);row.append(art,info);list.append(row);
+ });
+}
+let timerElapsed=0,timerStartedAt=null,timerInterval=null;
+function updateTimer(){
+ const elapsed=timerElapsed+(timerStartedAt===null?0:Math.floor((Date.now()-timerStartedAt)/1000));
+ const remaining=Math.max(0,300-elapsed);
+ const mm=String(Math.floor(remaining/60)).padStart(2,'0'),ss=String(remaining%60).padStart(2,'0');
+ document.getElementById('sessionTime').textContent=elapsed>=300?'+'+String(Math.floor((elapsed-300)/60)).padStart(2,'0')+':'+String((elapsed-300)%60).padStart(2,'0'):mm+':'+ss;
+ document.getElementById('sessionBar').style.width=Math.min(100,elapsed/300*100)+'%';
+ document.getElementById('timerNote').textContent=elapsed>=300?'Objectif de 5 minutes atteint ! Tu peux continuer tranquillement.':'Le chronomètre continue après 5 minutes si nécessaire.';
+}
+document.getElementById('timerStart').addEventListener('click',()=>{
+ if(timerStartedAt===null){timerStartedAt=Date.now();document.getElementById('timerStart').textContent='Pause';timerInterval=setInterval(updateTimer,500);}
+ else{timerElapsed+=Math.floor((Date.now()-timerStartedAt)/1000);timerStartedAt=null;clearInterval(timerInterval);timerInterval=null;document.getElementById('timerStart').textContent='Reprendre';}
+ updateTimer();
+});
+document.getElementById('timerReset').addEventListener('click',()=>{timerElapsed=0;timerStartedAt=null;if(timerInterval)clearInterval(timerInterval);timerInterval=null;document.getElementById('timerStart').textContent='Démarrer';updateTimer();});
 document.getElementById('resetExercises').addEventListener('click',()=>{state.done=[];save();renderExercises();render();});
+
 const photoInput=document.getElementById('mealPhoto');
 const previews=document.getElementById('mealPreviews');
 let photoUrls=[];
