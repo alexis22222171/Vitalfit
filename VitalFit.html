@@ -177,10 +177,24 @@ function renderMeal(){
     const name=document.createElement('strong');name.textContent=food.name;
     const details=document.createElement('p');details.className='small';
     details.textContent=`${food.portion} g · ${food.calories} kcal · ${food.carbs} g glucides`;
+    const edit=document.createElement('button');edit.className='secondary';
+    edit.textContent='Modifier';
+    edit.addEventListener('click',()=>{
+      document.getElementById('foodName').value=food.name;
+      document.getElementById('foodPortion').value=food.portion;
+      document.getElementById('foodCalories').value=food.calories;
+      document.getElementById('foodProtein').value=food.protein;
+      document.getElementById('foodCarbs').value=food.carbs;
+      document.getElementById('foodFiber').value=food.fiber;
+      document.getElementById('foodFat').value=food.fat;
+      mealFoods.splice(index,1);renderMeal();
+      document.getElementById('foodName').focus();
+      document.getElementById('mealMessage').textContent='Modifie les informations puis appuie sur « Ajouter cet aliment ».';
+    });
     const remove=document.createElement('button');remove.className='secondary';
     remove.textContent='Supprimer';remove.setAttribute('aria-label',`Supprimer ${food.name}`);
     remove.addEventListener('click',()=>{mealFoods.splice(index,1);renderMeal();});
-    row.append(name,details,remove);list.appendChild(row);
+    row.append(name,details,edit,remove);list.appendChild(row);
   });
   const t=totals();
   document.getElementById('mealCalories').textContent=Math.round(t.calories);
