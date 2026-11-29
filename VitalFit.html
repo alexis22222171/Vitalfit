@@ -39,7 +39,7 @@ button:active{transform:scale(.99)}
 <div class="progress"><div class="bar" id="carbBar"></div></div>
 <div class="stats">
 <div class="stat"><strong id="carbValue">0 / 30 g</strong><span class="small">Glucides nets</span></div>
-<div class="stat"><strong id="waterValue">0</strong><span class="small">Verres d'eau</span></div>
+<div class="stat"><strong id="waterValue">0</strong><span id="waterThumb" aria-live="polite" style="display:none;font-size:1.5em" title="Objectif de 10 verres atteint">👍</span><span class="small">Verres d'eau</span></div>
 </div>
 <button class="secondary" id="carbMinus">− 1 g</button>
 <button id="carbPlus">+ 1 g</button>
@@ -110,6 +110,7 @@ function render(){
   waterValue.textContent = state.water;
   waterValue.style.color = state.water < 10 ? '#c62828' : '';
   waterValue.style.fontWeight = state.water < 10 ? '700' : '';
+  document.getElementById('waterThumb').style.display = state.water >= 10 ? 'inline' : 'none';
   document.getElementById('exerciseProgress').textContent = `${state.done.length} / 11 exercices terminés`;
 }
 document.getElementById('carbPlus').addEventListener('click',()=>{state.carbs++;save();render();});
