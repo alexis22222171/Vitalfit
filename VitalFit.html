@@ -368,28 +368,7 @@ function renderMeal(){
   document.getElementById('mealFat').textContent=t.fat.toFixed(1)+' g';
   document.getElementById('mealFiber').textContent=t.fiber.toFixed(1)+' g';
 }
-document.getElementById('addFood').addEventListener('click',()=>{
-  const name=document.getElementById('foodName').value.trim();
-  const portion=number('foodPortion');
-  if(!name || portion<=0){
-    document.getElementById('mealMessage').textContent='Indique simplement le nom de l’aliment et sa quantité en grammes.';
-    return;
-  }
-  const normalizedName=name.toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();
-  const knownFood=Object.values(commonFoods).find(food=>food.name.toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim()===normalizedName);
-  const entered={calories:number('foodCalories'),protein:number('foodProtein'),carbs:number('foodCarbs'),fiber:number('foodFiber'),fat:number('foodFat')};
-  const nutrition=knownFood?knownFood:entered;
-  if(!knownFood && Object.values(entered).every(value=>value===0)){
-    document.getElementById('mealMessage').textContent='Pour calculer les calories et nutriments, ouvre « Ajuster les valeurs nutritionnelles » et saisis les valeurs indiquées sur l’emballage pour 100 g. Pour un aliment courant, choisis-le dans la liste : ses valeurs seront remplies automatiquement.';
-    return;
-  }
-  mealFoods.push({name,portion,calories:nutrition.calories,protein:nutrition.protein,carbs:nutrition.carbs,fiber:nutrition.fiber,fat:nutrition.fat});
-  document.getElementById('foodName').value='';
-  document.getElementById('foodPortion').value='';
-  ['foodCalories','foodProtein','foodCarbs','foodFiber','foodFat'].forEach(id=>document.getElementById(id).value='0');
-  document.getElementById('mealMessage').textContent='Aliment ajouté. Tu peux en ajouter un autre.';
-  renderMeal();
-});
+/* Ancien formulaire d'ajout manuel supprimé : seuls les aliments prédéfinis sont proposés. */
 document.getElementById('validateMeal').addEventListener('click',()=>{
   if(!mealFoods.length){
     document.getElementById('mealMessage').textContent='Ajoute au moins un aliment avant de valider.';
