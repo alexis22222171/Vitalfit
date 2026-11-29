@@ -54,25 +54,9 @@ button:active{transform:scale(.99)}
 <div id="aiPhotoResults"></div>
 </div>
 <div class="card" style="margin-top:14px;background:#f8fbf6;box-shadow:none">
-  <h3>🍽️ Ajouter un aliment</h3>
+  <h3>🍽️ Choisir les aliments du repas</h3>
   <p class="small">Appuie directement sur un aliment pour l’ajouter. La portion proposée est une estimation que tu pourras modifier ensuite.</p>
   <div id="presetFoodButtons" class="preset-grid" aria-label="Aliments courants"></div>
-  <label class="small" for="foodName">Nom de l'aliment</label>
-  <input class="field" id="foodName" placeholder="Ex. : avocat" autocomplete="off">
-  <label class="small" for="foodPortion">Quantité (g)</label>
-  <input class="field" id="foodPortion" type="number" min="0" step="1" placeholder="Ex. : 100">
-  <details style="margin:10px 0">
-    <summary style="cursor:pointer;color:var(--green);font-weight:650;padding:8px 0">Ajuster les valeurs nutritionnelles (facultatif)</summary>
-    <p class="small">Renseigne les valeurs pour 100 g à partir de l’emballage. Si tu saisis exactement le nom d’un aliment de la liste, ses valeurs moyennes seront reprises automatiquement.</p>
-    <div class="field-grid">
-      <label>Calories pour 100 g (kcal)<input class="field" id="foodCalories" type="number" min="0" step="0.1" value="0"></label>
-      <label>Protéines pour 100 g (g)<input class="field" id="foodProtein" type="number" min="0" step="0.1" value="0"></label>
-      <label>Glucides pour 100 g (g)<input class="field" id="foodCarbs" type="number" min="0" step="0.1" value="0"></label>
-      <label>Fibres pour 100 g (g)<input class="field" id="foodFiber" type="number" min="0" step="0.1" value="0"></label>
-      <label>Lipides pour 100 g (g)<input class="field" id="foodFat" type="number" min="0" step="0.1" value="0"></label>
-    </div>
-  </details>
-  <button id="addFood">Ajouter cet aliment</button>
   <div id="mealFoods" aria-live="polite"></div>
   <div class="stats">
     <div class="stat"><strong id="mealCalories">0</strong><span class="small">Calories · kcal</span></div>
@@ -367,24 +351,10 @@ function renderMeal(){
     const details=document.createElement('p');details.className='small';
     const factor=food.portion/100;
     details.textContent=`${food.portion} g · ${(food.calories*factor).toFixed(0)} kcal · ${(food.carbs*factor).toFixed(1)} g glucides`;
-    const edit=document.createElement('button');edit.className='secondary';
-    edit.textContent='Modifier';
-    edit.addEventListener('click',()=>{
-      document.getElementById('foodName').value=food.name;
-      document.getElementById('foodPortion').value=food.portion;
-      document.getElementById('foodCalories').value=food.calories;
-      document.getElementById('foodProtein').value=food.protein;
-      document.getElementById('foodCarbs').value=food.carbs;
-      document.getElementById('foodFiber').value=food.fiber;
-      document.getElementById('foodFat').value=food.fat;
-      mealFoods.splice(index,1);renderMeal();
-      document.getElementById('foodName').focus();
-      document.getElementById('mealMessage').textContent='Modifie les informations puis appuie sur « Ajouter cet aliment ».';
-    });
     const remove=document.createElement('button');remove.className='secondary';
     remove.textContent='Supprimer';remove.setAttribute('aria-label',`Supprimer ${food.name}`);
     remove.addEventListener('click',()=>{mealFoods.splice(index,1);renderMeal();});
-    row.append(name,details,edit,remove);list.appendChild(row);
+    row.append(name,details,remove);list.appendChild(row);
   });
   const t=totals();
   document.getElementById('mealCalories').textContent=Math.round(t.calories);
