@@ -117,9 +117,15 @@ try {
 } catch(e) {}
 function save(){ try{localStorage.setItem(KEY, JSON.stringify(state));}catch(e){} }
 function render(){
-  document.getElementById('carbValue').textContent = `${state.carbs} / 30 g`;
+  const carbValue=document.getElementById('carbValue');
+  carbValue.textContent = `${state.carbs} / 30 g`;
+  carbValue.style.color = state.carbs > 30 ? '#c62828' : '';
+  carbValue.style.fontWeight = state.carbs > 30 ? '700' : '';
   document.getElementById('carbBar').style.width = `${Math.min(100,state.carbs/30*100)}%`;
-  document.getElementById('waterValue').textContent = state.water;
+  const waterValue=document.getElementById('waterValue');
+  waterValue.textContent = state.water;
+  waterValue.style.color = state.water < 10 ? '#c62828' : '';
+  waterValue.style.fontWeight = state.water < 10 ? '700' : '';
   document.getElementById('exerciseProgress').textContent = `${state.done.length} / 11 exercices terminés`;
 }
 document.getElementById('carbPlus').addEventListener('click',()=>{state.carbs++;save();render();});
