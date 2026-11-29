@@ -237,31 +237,32 @@ document.getElementById('resetExercises').addEventListener('click',()=>{state.do
 
 const photoInput=document.getElementById('mealPhoto');
 const previews=document.getElementById('mealPreviews');
-let photoUrls=[];
-photoInput.addEventListener('change',()=>{
-  photoUrls.forEach(url=>URL.revokeObjectURL(url));
-  photoUrls=[];
+let selectedMealPhotos=[],photoUrls=[];
+function renderPhotoPreviews(){
+  photoUrls.forEach(url=>URL.revokeObjectURL(url));photoUrls=[];
   previews.innerHTML='';
-  const files=Array.from(photoInput.files || []);
-  files.forEach(file=>{
-    if(!file.type.startsWith('image/')) return;
-    const url=URL.createObjectURL(file);
-    photoUrls.push(url);
-    const img=document.createElement('img');
-    img.src=url; img.alt='Aperçu d’une photo du repas';
-    previews.appendChild(img);
+  selectedMealPhotos.forEach((file,index)=>{
+    const url=URL.createObjectURL(file);photoUrls.push(url);
+    const wrap=document.createElement('div');wrap.style.position='relative';
+    const img=document.createElement('img');img.src=url;img.alt='Aperçu photo '+(index+1);
+    const remove=document.createElement('button');remove.type='button';remove.className='secondary';
+    remove.textContent='Retirer';remove.style.cssText='margin:5px 0;padding:7px;font-size:12px';
+    remove.addEventListener('click',()=>{selectedMealPhotos.splice(index,1);renderPhotoPreviews();});
+    wrap.append(img,remove);previews.appendChild(wrap);
   });
-  document.getElementById('photoName').textContent =
-    files.length ? `${files.length} photo(s) ajoutée(s). Elles ne sont pas envoyées ni enregistrées.` : 'Tu peux choisir plusieurs photos à la fois.';
-  document.getElementById('removePhoto').hidden=files.length===0;
+  document.getElementById('photoName').textContent=selectedMealPhotos.length
+    ? selectedMealPhotos.length+' photo(s) sélectionnée(s). Tu peux en ajouter d’autres. Elles restent sur cet appareil.'
+    : 'Tu peux ajouter plusieurs photos, une après l’autre.';
+  document.getElementById('removePhoto').hidden=selectedMealPhotos.length===0;
+}
+photoInput.addEventListener('change',()=>{
+  const incoming=Array.from(photoInput.files||[]).filter(file=>file.type.startsWith('image/'));
+  incoming.forEach(file=>{if(!selectedMealPhotos.some(existing=>existing.name===file.name&&existing.size===file.size&&existing.lastModified===file.lastModified))selectedMealPhotos.push(file);});
+  photoInput.value='';
+  renderPhotoPreviews();
 });
 document.getElementById('removePhoto').addEventListener('click',()=>{
-  photoInput.value='';
-  previews.innerHTML='';
-  document.getElementById('photoName').textContent='Tu peux choisir plusieurs photos à la fois. Elles restent sur cet appareil.';
-  document.getElementById('removePhoto').hidden=true;
-  photoUrls.forEach(url=>URL.revokeObjectURL(url));
-  photoUrls=[];
+  selectedMealPhotos=[];photoInput.value='';renderPhotoPreviews();
 });
 
 // Valeurs moyennes indicatives pour 100 g ; elles varient selon la préparation et la marque.
@@ -408,7 +409,7 @@ render();renderExercises();
 const aiButton=document.getElementById('analyzeFoodPhoto');
 let foodClassifier=null;
 aiButton.addEventListener('click',async()=>{
- const files=Array.from(document.getElementById('mealPhoto').files||[]).filter(f=>f.type.startsWith('image/'));
+ const files=selectedMealPhotos.slice();
  const status=document.getElementById('aiPhotoStatus'),results=document.getElementById('aiPhotoResults');
  results.innerHTML='';
  if(!files.length){status.textContent='Choisis d’abord une photo de ton repas.';return;}
