@@ -426,7 +426,11 @@ aiButton.addEventListener('click',async()=>{
   results.innerHTML='<h4 style="color:var(--green)">Suggestions de l’IA</h4>';
   predictions.forEach(p=>{
    const line=document.createElement('p');line.className='small';
-   const label=p.label.toLowerCase();line.textContent=(translate[label]||p.label)+' — '+Math.round(p.score*100)+' %';
+   const label=p.label.toLowerCase().trim();
+   const extraTranslate={
+    'arroz frito':'riz sauté','pollo al curry':'curry de poulet','ensalada griega':'salade grecque','ensalada césar':'salade César','ensalada caprese':'salade caprese','ensalada de remolacha':'salade de betteraves','salmón a la parrilla':'saumon grillé','patatas fritas':'frites','papas fritas':'frites','huevos benedictinos':'œufs bénédicte','tarta de manzana':'tarte aux pommes','pastel de chocolate':'gâteau au chocolat','mousse de chocolate':'mousse au chocolat','sopa de cebolla':'soupe à l’oignon','pan francés':'pain perdu','queso':'fromage','pizza':'pizza','hamburguesa':'hamburger','fresas':'fraises','pasta':'pâtes','sushi':'sushi','tacos':'tacos','waffles':'gaufres','chicken noodle soup':'soupe de poulet aux nouilles','chicken parmesan':'poulet parmesan','chicken teriyaki':'poulet teriyaki','chicken salad':'salade de poulet','chicken fried rice':'riz sauté au poulet','pasta salad':'salade de pâtes','potato salad':'salade de pommes de terre','soup':'soupe','salad':'salade','fried chicken':'poulet frit','roast chicken':'poulet rôti','grilled chicken':'poulet grillé','steamed vegetables':'légumes vapeur','vegetable soup':'soupe de légumes','rice':'riz','bread':'pain','meatloaf':'pain de viande','pasta primavera':'pâtes aux légumes','spaghetti':'spaghetti','chocolate':'chocolat','cake':'gâteau'
+   };
+   line.textContent=(translate[label]||extraTranslate[label]||p.label)+' — '+Math.round(p.score*100)+' %';
    results.appendChild(line);
   });
   status.textContent='Test terminé. L’IA propose des catégories de plats (pas les ingrédients ni les quantités). Vérifie les résultats : cette reconnaissance reste expérimentale.';
