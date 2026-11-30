@@ -141,3 +141,45 @@ Ce premier jalon ne doit pas prétendre détecter seul tous les ingrédients. Il
 - Ne pas toucher à `main` ni remplacer l'IA Food-101 existante à ce stade.
 
 **Statut :** les interfaces des modules de segmentation, reconnaissance et nutrition ont été inspectées ; aucun poids n'a été intégré ou validé sur iPhone. La prochaine tâche de code est un petit prototype séparé de segmentation guidée avec un poids dont la licence aura été vérifiée.
+
+
+## Réorientation demandée — reconnaissance automatique sans toucher la photo (30 novembre 2026)
+
+Le parcours où l'utilisateur touche chaque aliment est écarté : il ne répond pas au besoin. La recherche doit privilégier une analyse automatique de toute l'assiette, sans intervention avant l'affichage des propositions.
+
+### Piste repérée : segmentation alimentaire FoodSeg103
+
+FoodSeg103 est un jeu de données de segmentation au niveau des pixels : 7 118 images, 103 catégories alimentaires et des masques annotés par ingrédient. Les images retenues contiennent de 2 à 16 ingrédients visibles. La licence du jeu de données est annoncée Apache 2.0. Cela correspond bien mieux au problème « trouver plusieurs aliments dans une même photo » qu'un simple classifieur d'image entière.
+
+Source : https://huggingface.co/datasets/XiaoYuYa/FoodSeg103
+
+Un checkpoint communautaire récent, `arunapb/yolo11l-food-segmentation`, annonce une segmentation d'instances YOLO11l entraînée sur les 103 classes FoodSeg103. Il constitue une piste concrète pour produire automatiquement plusieurs masques et étiquettes à partir d'une seule photo, sans clic de l'utilisateur.
+
+Source : https://huggingface.co/arunapb/yolo11l-food-segmentation
+
+### Réserves techniques importantes
+
+- Le checkpoint est annoncé Apache 2.0 sur sa fiche, mais il faut encore vérifier les fichiers réellement distribués, les conditions des dépendances et la provenance/licence de chaque poids avant de l'intégrer.
+- La fiche décrit une utilisation Python avec un fichier `.pt`. Elle ne fournit pas, à ce stade, de preuve qu'un export ONNX fonctionne correctement dans Safari iPhone. Conversion ONNX, opérateurs de segmentation, taille du modèle, vitesse et mémoire restent à tester.
+- Le modèle est YOLO11l (grand), ce qui peut être trop lourd pour un téléphone. Il faudra rechercher une variante plus petite ou mesurer si une quantification/export réduit suffisamment le coût sans dégrader les masques.
+- FoodSeg103 ne couvre que 103 classes. Certaines catégories sont regroupées (par exemple « chicken duck », « cheese butter ») et la classe « other ingredients » ne donne pas une identité précise.
+- Les annotations ignorent les petites zones de moins de 5 % de l'image. De petits ingrédients, herbes, sauces et aliments partiellement cachés peuvent donc être absents ou mal détectés.
+- Les résultats d'un modèle entraîné sur ce jeu de données ne garantissent pas la reconnaissance de toutes les cuisines, recettes ou présentations réelles.
+- Une segmentation de pixels n'est pas une mesure fiable de masse : la proportion de surface visible ne suffit pas à déduire les grammes sans profondeur, échelle ou hypothèses sur la forme et l'épaisseur. Les quantités devront rester des estimations éditables, clairement signalées.
+
+### Comparaison avec NutriLens
+
+NutriLens reste utile pour ses idées d'architecture locale, son moteur nutritionnel et son intégration ONNX, mais sa segmentation SlimSAM est guidée par des points tactiles. Puisque l'utilisateur ne souhaite pas toucher chaque aliment, ce chemin n'est plus prioritaire.
+
+Le candidat FoodSeg103/YOLO11l est plus proche du besoin : il vise la segmentation multi-classes automatique d'une image. Il n'est toutefois pas encore validé sur le web ni sur iPhone.
+
+### Prochaine étape de travail
+
+1. Vérifier les fichiers, poids, licence et taille du checkpoint YOLO11l FoodSeg103.
+2. Chercher une variante légère (YOLO11n/s ou architecture compacte) réellement entraînée pour la segmentation alimentaire multi-ingrédients.
+3. Vérifier la possibilité d'export ONNX et l'exécution dans ONNX Runtime Web, sans service d'analyse distant.
+4. Faire un test comparatif sur des photos d'assiettes variées : aliments séparés, aliments qui se touchent, sauces, petites portions, éclairages différents.
+5. Mesurer sur Safari iPhone le temps d'inférence, le téléchargement initial, la mémoire et le fonctionnement hors ligne.
+6. Seulement si les résultats sont satisfaisants, brancher les étiquettes détectées sur la table nutritionnelle VitalFit et proposer des grammes modifiables.
+
+**Décision :** ne pas développer le parcours de segmentation par toucher. Tester d'abord un modèle de segmentation multi-aliments automatique. Aucun changement de la branche principale ni de l'IA actuelle tant que cette piste n'est pas validée.
