@@ -60,4 +60,51 @@ Le projet estime les portions à partir d'une seule photo, ce qui reste approxim
 - Résultats et performances acceptables sur iPhone.
 - L'IA actuelle reste disponible tant que le prototype n'a pas passé ces vérifications.
 
-**Statut :** étude et prototype isolé uniquement. L'application publiée et son IA actuelle ne sont pas modifiées.
+
+## Audit technique approfondi — 30 novembre 2026
+
+Le README et les documents techniques du dépôt ont été relus directement. Ils précisent plusieurs points importants qui corrigent l'estimation initiale.
+
+### Ce que NutriLens fait réellement
+
+- Le flux principal classe d'abord la photo entière, puis cherche certains accompagnements connus. Ce n'est pas une détection automatique exhaustive de chaque ingrédient.
+- Le mode « séparer les plats » est facultatif et interactif. Il utilise des propositions de régions et une fusion des régions, mais le benchmark publié sur 20 photos signale 16 plats inventés dans ce mode. L'utilisateur doit repérer et supprimer les faux positifs.
+- L'architecture recommandée pour plusieurs plats repose aussi sur le toucher de chaque zone de la photo : segmentation guidée, reclassification du recadrage, puis estimation de portion. C'est plus honnête qu'une promesse de détection automatique parfaite.
+- Le benchmark « plat principal + accompagnements » publié dans le README porte sur 39 photos : 32/39 calories dans la plage d'acceptation, 80,6 % des plats nommés correctement, et 6 plats principaux mal identifiés. Ces chiffres sont ceux publiés par l'auteur, pas une validation indépendante de VitalFit.
+- L'estimation des grammes est une approximation à partir d'une portion typique, d'une géométrie de plat et/ou d'un masque. Les grammes et les nutriments doivent rester modifiables et accompagnés d'une indication d'incertitude.
+
+### Modèles et poids relevés dans docs/MODELS.md
+
+| Composant | Taille indiquée |
+|---|---:|
+| Swin-Food101 int8 | 93,3 MB |
+| MobileCLIP-S2 vision fp16 | 71,7 MB |
+| SlimSAM encoder + decoder | 13,8 MB |
+| Embeddings de vocabulaire | environ 0,5 MB |
+| Base nutritionnelle | 238 aliments × 31 nutriments |
+
+Le téléchargement initial est donc conséquent (le README annonce environ 230 MB de modèles et données). Les modèles sont chargés à la demande et mis en cache localement. Le mode par défaut est WASM ; WebGPU est expérimental/optionnel dans ce projet.
+
+### Compatibilité et licences : points bloquants à lever
+
+- La documentation lue décrit ONNX Runtime Web, Web Workers, WASM SIMD et une configuration COOP/COEP pour le multithreading. Notre VitalFit est actuellement une page HTML autonome hébergée sur GitHub Pages : une intégration directe des modules NutriLens demanderait une vraie chaîne de build ES modules, des fichiers statiques et un service worker, pas un simple copier-coller.
+- La documentation consultée ne fournit pas de preuve de tests sur Safari/iPhone. La compatibilité et la mémoire iOS restent donc **non vérifiées**.
+- Le code NutriLens est annoncé MIT. En revanche, MobileCLIP-S2 est indiqué sous licence Apple AML « research » ; cette licence doit être examinée avant toute redistribution ou usage autre que recherche. Les licences des données doivent aussi être respectées. L'ODbL d'Open Food Facts ne concerne pas automatiquement toutes les données USDA, mais le projet précise que sa table dérivée Open Food Facts conserve l'ODbL.
+- Les poids des modèles et les données ne doivent pas être considérés comme libres de toute restriction au seul motif que le code est MIT.
+
+### Décision pour VitalFit
+
+Ne pas importer l'application NutriLens entière : elle contient un journal, des objectifs, des codes-barres et beaucoup d'écrans qui feraient doublon avec VitalFit. Réutiliser éventuellement uniquement les bibliothèques nécessaires (prétraitement, reconnaissance, segmentation, estimation de portions, moteur nutritionnel), après audit de licence et tests.
+
+### Prochaine étape de prototype
+
+1. Créer un banc d'essai indépendant de l'application publiée, dans cette branche.
+2. Reproduire le parcours photo → aliments séparés/corrigeables → grammes modifiables → recalcul nutritionnel.
+3. D'abord utiliser des résultats simulés pour valider l'interface et les calculs, sans prétendre que le modèle reconnaît déjà les aliments.
+4. Ensuite seulement, intégrer progressivement les modèles locaux et mesurer le téléchargement, la mémoire, les performances et le réseau sur Safari iPhone.
+5. Garder l'IA Food-101 de VitalFit intacte tant que le test comparatif n'est pas concluant.
+
+**Statut après audit :** dépôt et architecture examinés ; aucun modèle n'a encore été intégré ni testé sur iPhone. Aucune modification de la branche principale VitalFit.
+
+
+**Statut :** audit technique réalisé et prochaine étape définie ; aucun modèle n'a encore été intégré ni testé sur iPhone. La branche principale VitalFit et son IA actuelle restent inchangées.
