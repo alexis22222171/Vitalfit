@@ -410,7 +410,8 @@ function addPresetFoodButton(food,key){
   const btn=document.createElement('button');
   btn.type='button';
   btn.className='secondary';
-  btn.style.cssText='display:flex;align-items:center;gap:5px;justify-content:flex-start;text-align:left;min-width:0;width:100%;padding:7px 6px;white-space:nowrap;line-height:1.15;font-size:11px;letter-spacing:-0.2px';
+  const highCarb=Number(food.carbs||0)>=15;
+  btn.style.cssText='display:flex;align-items:center;gap:5px;justify-content:flex-start;text-align:left;min-width:0;width:100%;padding:7px 6px;white-space:nowrap;line-height:1.15;font-size:11px;letter-spacing:-0.2px;'+(highCarb?'border:2px solid #d32f2f;box-shadow:inset 0 0 0 1px #d32f2f;background:#fff7f7;':'');
   const dot=document.createElement('span');
   dot.setAttribute('aria-hidden','true');
   dot.style.cssText='display:inline-block;flex:0 0 8px;width:8px;height:8px;min-width:8px;min-height:8px;border-radius:50%;background:'+style.color+';border:1px solid #0002';
@@ -424,6 +425,11 @@ function addPresetFoodButton(food,key){
   });
   presetButtons.appendChild(btn);
 }
+const carbLegend=document.createElement('div');
+carbLegend.style.cssText='grid-column:1/-1;display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:11px;color:#8f2525';
+const carbSample=document.createElement('span');carbSample.style.cssText='display:inline-block;width:18px;height:13px;border:2px solid #d32f2f;border-radius:5px;background:#fff7f7';
+const carbLegendText=document.createElement('span');carbLegendText.textContent='Contour rouge : aliment contenant au moins 15 g de glucides par portion proposée';
+carbLegend.append(carbSample,carbLegendText);presetButtons.appendChild(carbLegend);
 const momentLegend=document.createElement('div');
 momentLegend.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;margin:4px 0 8px;font-size:12px;color:#52675a';
 Object.entries(momentStyles).forEach(([key,style])=>{
