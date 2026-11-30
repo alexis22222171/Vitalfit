@@ -211,3 +211,23 @@ La déclaration Apache-2.0 du dépôt communautaire ne suffit donc pas à établ
 Ne pas intégrer ni télécharger les 222 MB dans VitalFit à ce stade. Ne pas considérer le checkpoint comme libre d'utilisation sur la seule base de son étiquette Apache-2.0. La piste reste intéressante techniquement, mais elle est suspendue jusqu'à clarification de licence et preuve d'un export ONNX compatible navigateur.
 
 La suite de recherche doit privilégier un modèle alimentaire multi-instance dont les poids et le code ont une licence cohérente, explicite et compatible avec VitalFit, et dont une version compacte ONNX peut être testée localement. Le Food-101 actuel reste inchangé.
+
+
+## Décision actualisée — conserver NutriLens comme piste principale (30 novembre 2026)
+
+À la demande de l'utilisateur, NutriLens redevient la base de travail privilégiée. Le banc d'essai d'interface photo → aliments distincts → grammes modifiables → calcul nutritionnel a été jugé concluant lors de son essai ; il ne faut donc pas abandonner cette piste au profit d'une recherche entièrement différente.
+
+Cette décision ne signifie pas que toutes les fonctions NutriLens doivent être reprises telles quelles :
+- conserver l'approche locale/hors ligne, l'architecture ONNX et le moteur nutritionnel comme éléments à étudier et réutiliser ;
+- conserver le banc d'essai déjà apprécié comme référence de l'expérience utilisateur ;
+- ne pas imposer le toucher de chaque aliment comme étape obligatoire, puisque l'utilisateur a indiqué que ce parcours ne lui convient pas ;
+- continuer à vérifier comment automatiser au maximum l'identification de plusieurs aliments, et déterminer honnêtement ce que les modèles NutriLens peuvent faire sans interaction ;
+- garder la possibilité d'une correction simple des noms et des grammes après l'analyse automatique.
+
+Le candidat YOLO FoodSeg103 reste une piste de comparaison, pas un remplacement décidé de NutriLens. Ses questions de licence, de taille et d'export navigateur ne justifient pas de détourner le projet de NutriLens.
+
+### Prochain jalon concret
+
+Reprendre le prototype NutriLens dans sa branche isolée et avancer par petites étapes : d'abord établir une intégration locale minimale des composants de reconnaissance et de nutrition, puis évaluer les options automatiques de détection multi-aliments. La segmentation guidée SlimSAM peut rester un outil interne d'expérimentation, mais elle ne sera pas présentée comme le parcours utilisateur cible.
+
+Aucune modification de la branche principale VitalFit ni remplacement de l'IA Food-101 tant que le test local et iPhone n'est pas concluant.
