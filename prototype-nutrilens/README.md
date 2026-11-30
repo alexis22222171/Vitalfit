@@ -60,3 +60,13 @@ Le modèle CLIP vision fp16 est retenu par l'auteur amont car la quantification 
 Le prototype conserve pour l'instant son prétraitement RGB local et son contrat de résultats éditables. La prochaine intégration nécessite d'importer les modules MIT amont dans une petite structure npm workspaces/Vite, d'ajouter `onnxruntime-web`, puis de charger les fichiers ONNX et le vocabulaire dans le worker. Le premier jalon sera la classification entière de l'image ; les deux passes d'accompagnements viendront ensuite. Les modèles ne doivent pas être copiés dans Git : ils seront servis comme ressources statiques et mis en cache localement.
 
 Aucune inférence réelle n'est encore branchée dans ce prototype. La compatibilité Safari/iPhone, les licences des poids et la taille réelle du téléchargement restent à vérifier avant déploiement.
+
+
+## Préparation ONNX Runtime dans Vite
+
+- La dépendance `onnxruntime-web` est fixée à la version 1.27.0.
+- `predev` et `prebuild` exécutent `scripts/copy-ort-assets.mjs` pour copier les binaires WASM vers `public/ort`.
+- `vite.config.js` configure les workers ES modules et les en-têtes COOP/COEP en développement/preview.
+- `src/ort-runtime.js` centralise les chemins WASM et choisit un seul thread hors contexte cross-origin isolé.
+
+Ces fichiers préparent l'environnement, mais le worker d'analyse n'importe pas encore le runtime et ne charge aucun modèle. Le retour visuel « image préparée » confirme uniquement le redimensionnement et la conversion RGB locale. Aucun build ou test Safari n'a encore été exécuté.
