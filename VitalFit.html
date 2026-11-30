@@ -364,24 +364,55 @@ const foodCategories=[
   {title:'🍚 Féculents et céréales',keys:['rice','quinoa','oats','wholeBread','potato','pasta','wholePasta','couscous','bulgur','buckwheat']},
   {title:'🥜 Oléagineux, graines et matières grasses',keys:['almonds','walnut','hazelnut','peanuts','cashews','pistachios','pumpkinSeeds','flaxSeeds','chiaSeeds','coconut','oliveOil','rapeseedOil','butter','cream','olives']}
 ];
-function addPresetFoodButton(food){
+const foodMoments={
+  breakfast:['egg','greekYogurt','fromageBlanc','plainYogurt','skyr','milk','soyYogurt','oats','wholeBread','butter','cheese','mozzarella','feta','goatCheese','brie','ricotta','parmesan','camembert','comte'],
+  lunch:['chicken','turkey','beef','ham','duck','tofu','lentils','chickpeas','kidneyBeans','peas','edamame','rice','quinoa','potato','pasta','wholePasta','couscous','bulgur','buckwheat','mussels','mackerel'],
+  dinner:['salmon','tuna','sardines','shrimp','cod','trout','hake','tomato','cucumber','lettuce','broccoli','spinach','mushrooms','zucchini','cauliflower','pepper','cabbage','asparagus','eggplant','greenBeans','radish','celery','onion','garlic','carrot','beetroot','leek','pumpkin','fennel','peasCarrot','eggplant'],
+  snack:['avocado','strawberries','raspberries','blueberries','apple','banana','orange','lemon','pear','kiwi','grapes','peach','melon','pineapple','almonds','walnut','hazelnut','peanuts','cashews','pistachios','pumpkinSeeds','flaxSeeds','chiaSeeds','coconut','oliveOil','rapeseedOil','cream','olives']
+};
+const momentStyles={
+  breakfast:{label:'Petit-déjeuner',color:'#f4c542',text:'#594500'},
+  lunch:{label:'Déjeuner',color:'#4c9b68',text:'#ffffff'},
+  dinner:{label:'Dîner',color:'#4b83c4',text:'#ffffff'},
+  snack:{label:'Collation',color:'#e99a45',text:'#55320b'}
+};
+function momentForFood(key){
+  return Object.keys(foodMoments).find(moment=>foodMoments[moment].includes(key))||'lunch';
+}
+function addPresetFoodButton(food,key){
+  const moment=momentForFood(key),style=momentStyles[moment];
   const btn=document.createElement('button');
   btn.type='button';
   btn.className='secondary';
-  btn.textContent=food.name;
+  btn.style.cssText='display:flex;align-items:center;gap:7px;justify-content:flex-start;text-align:left';
+  const dot=document.createElement('span');
+  dot.setAttribute('aria-hidden','true');
+  dot.style.cssText='display:inline-block;flex:0 0 12px;width:12px;height:12px;border-radius:50%;background:'+style.color+';border:1px solid #0002';
+  const label=document.createElement('span');label.textContent=food.name;
+  btn.append(dot,label);
+  btn.setAttribute('aria-label',food.name+' — moment indicatif : '+style.label);
   btn.addEventListener('click',()=>{
-    mealFoods.push({name:food.name,portion:food.portion,calories:food.calories,protein:food.protein,carbs:food.carbs,fiber:food.fiber,fat:food.fat});
+    mealFoods.push({name:food.name,moment,portion:food.portion,calories:food.calories,protein:food.protein,carbs:food.carbs,fiber:food.fiber,fat:food.fat});
     renderMeal();
-    document.getElementById('mealMessage').textContent=food.name+' ajouté ('+food.portion+' g). Tu peux modifier ou supprimer cet aliment.';
+    document.getElementById('mealMessage').textContent=food.name+' ajouté ('+food.portion+' g).';
   });
   presetButtons.appendChild(btn);
 }
+const momentLegend=document.createElement('div');
+momentLegend.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;margin:4px 0 8px;font-size:12px;color:#52675a';
+Object.entries(momentStyles).forEach(([key,style])=>{
+  const item=document.createElement('span');item.style.cssText='display:inline-flex;align-items:center;gap:5px';
+  const dot=document.createElement('span');dot.style.cssText='width:10px;height:10px;border-radius:50%;background:'+style.color+';display:inline-block';
+  const label=document.createElement('span');label.textContent=style.label;
+  item.append(dot,label);momentLegend.appendChild(item);
+});
+presetButtons.appendChild(momentLegend);
 foodCategories.forEach(category=>{
   const heading=document.createElement('h4');
   heading.textContent=category.title;
   heading.style.cssText='grid-column:1/-1;margin:14px 0 2px;color:var(--green);font-size:0.98rem';
   presetButtons.appendChild(heading);
-  category.keys.forEach(key=>{if(commonFoods[key]) addPresetFoodButton(commonFoods[key]);});
+  category.keys.forEach(key=>{if(commonFoods[key]) addPresetFoodButton(commonFoods[key],key);});
 });
 // Les aliments du repas restent en mémoire uniquement : aucun historique n'est créé.
 let mealFoods=[];
@@ -398,7 +429,10 @@ function renderMeal(){
   list.innerHTML='';
   mealFoods.forEach((food,index)=>{
     const row=document.createElement('div');row.className='meal-item';
-    const name=document.createElement('strong');name.textContent=food.name;
+    const name=document.createElement('strong');
+    const moment=momentStyles[food.moment||'lunch'];
+    const dot=document.createElement('span');dot.style.cssText='display:inline-block;width:10px;height:10px;border-radius:50%;background:'+moment.color+';margin-right:7px;vertical-align:middle';
+    name.append(dot,document.createTextNode(food.name+' · '+moment.label));
     const details=document.createElement('p');details.className='small';
     const factor=food.portion/100;
     details.textContent=`${food.portion} g · ${(food.calories*factor).toFixed(0)} kcal · ${(food.carbs*factor).toFixed(1)} g glucides`;
