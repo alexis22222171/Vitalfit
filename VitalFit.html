@@ -297,7 +297,7 @@ const commonFoods={
   cheese:{name:'Emmental',portion:30,calories:380,protein:28,carbs:0.5,fiber:0,fat:29},
   mozzarella:{name:'Mozzarella',portion:50,calories:280,protein:28,carbs:2.2,fiber:0,fat:17},
   feta:{name:'Feta',portion:30,calories:265,protein:14,carbs:4,fiber:0,fat:21},
-  tofu:{name:'Tofu nature',portion:100,calories:145,protein:15,carbs:2,fiber:1,fat:8},
+  tofu:{name:'Tofu',portion:100,calories:145,protein:15,carbs:2,fiber:1,fat:8},
   spinach:{name:'Épinards',portion:100,calories:23,protein:2.9,carbs:3.6,fiber:2.2,fat:0.4},
   mushrooms:{name:'Champignons',portion:100,calories:22,protein:3.1,carbs:3.3,fiber:1,fat:0.3},
   zucchini:{name:'Courgette',portion:150,calories:17,protein:1.2,carbs:3.1,fiber:1,fat:0.3},
@@ -329,7 +329,7 @@ const commonFoods={
   cream:{name:'Crème fraîche',portion:15,calories:292,protein:2.4,carbs:2.8,fiber:0,fat:30},
   olives:{name:'Olives',portion:30,calories:145,protein:1,carbs:3.8,fiber:3.3,fat:15},
   lentils:{name:'Lentilles cuites',portion:100,calories:116,protein:9,carbs:20.1,fiber:7.9,fat:0.4},
-  chickpeas:{name:'Pois chiches cuits',portion:100,calories:164,protein:8.9,carbs:27.4,fiber:7.6,fat:2.6},
+  chickpeas:{name:'P.chiches',portion:100,calories:164,protein:8.9,carbs:27.4,fiber:7.6,fat:2.6},
   rice:{name:'Riz complet cuit',portion:120,calories:123,protein:2.7,carbs:25.6,fiber:1.6,fat:1},
   quinoa:{name:'Quinoa cuit',portion:100,calories:120,protein:4.4,carbs:21.3,fiber:2.8,fat:1.9},
   oats:{name:'Flocons d’avoine',portion:40,calories:389,protein:16.9,carbs:66.3,fiber:10.6,fat:6.9},
@@ -352,8 +352,7 @@ const commonFoods={
   hake:{name:'Colin cuit',portion:120,calories:90,protein:19,carbs:0,fiber:0,fat:1.5},
   mussels:{name:'Moules',portion:100,calories:172,protein:24,carbs:7,fiber:0,fat:4},
   kidneyBeans:{name:'Haricots rouges cuits',portion:100,calories:127,protein:8.7,carbs:22.8,fiber:6.4,fat:0.5},
-  peas:{name:'Petits pois cuits',portion:100,calories:84,protein:5.4,carbs:15.6,fiber:5.5,fat:0.4},
-  edamame:{name:'Edamame cuits',portion:100,calories:121,protein:12,carbs:8.9,fiber:5.2,fat:5.2},
+  peas:{name:'Pois',portion:100,calories:84,protein:5.4,carbs:15.6,fiber:5.5,fat:0.4},
   soyYogurt:{name:'Yaourt soja nature',portion:125,calories:50,protein:4,carbs:2,fiber:0.6,fat:2.3},
   camembert:{name:'Camembert',portion:30,calories:300,protein:20,carbs:0.5,fiber:0,fat:24},
   comte:{name:'Comté',portion:30,calories:410,protein:28,carbs:0.5,fiber:0,fat:34},
@@ -383,7 +382,7 @@ const commonFoods={
 const presetButtons=document.getElementById('presetFoodButtons');
 const foodCategories=[
   {title:'🥩 Viandes, poissons et œufs',keys:['egg','chicken','turkey','beef','ham','duck','salmon','tuna','sardines','shrimp','cod','mackerel','trout','hake','mussels']},
-  {title:'🌱 Protéines végétales',keys:['tofu','lentils','chickpeas','kidneyBeans','peas','edamame']},
+  {title:'🌱 Protéines végétales',keys:['tofu','lentils','chickpeas','kidneyBeans','peas']},
   {title:'🧀 Produits laitiers et fromages',keys:['greekYogurt','fromageBlanc','plainYogurt','skyr','milk','soyYogurt','goatCheese','cheese','mozzarella','feta','brie','ricotta','parmesan','camembert','comte']},
   {title:'🥦 Légumes',keys:['tomato','cucumber','lettuce','broccoli','spinach','mushrooms','zucchini','cauliflower','pepper','cabbage','asparagus','eggplant','greenBeans','radish','celery','onion','garlic','carrot','beetroot','leek','pumpkin','fennel','peasCarrot']},
   {title:'🍎 Fruits',keys:['avocado','strawberries','raspberries','blueberries','apple','banana','orange','lemon','pear','kiwi','grapes','peach','melon','pineapple']},
@@ -392,7 +391,7 @@ const foodCategories=[
 ];
 const foodMoments={
   breakfast:['egg','greekYogurt','fromageBlanc','plainYogurt','skyr','milk','soyYogurt','oats','wholeBread','butter','cheese','mozzarella','feta','goatCheese','brie','ricotta','parmesan','camembert','comte'],
-  lunch:['chicken','turkey','beef','ham','duck','tofu','lentils','chickpeas','kidneyBeans','peas','edamame','rice','quinoa','potato','pasta','wholePasta','couscous','bulgur','buckwheat','mussels','mackerel'],
+  lunch:['chicken','turkey','beef','ham','duck','tofu','lentils','chickpeas','kidneyBeans','peas','rice','quinoa','potato','pasta','wholePasta','couscous','bulgur','buckwheat','mussels','mackerel'],
   dinner:['salmon','tuna','sardines','shrimp','cod','trout','hake','tomato','cucumber','lettuce','broccoli','spinach','mushrooms','zucchini','cauliflower','pepper','cabbage','asparagus','eggplant','greenBeans','radish','celery','onion','garlic','carrot','beetroot','leek','pumpkin','fennel','peasCarrot','eggplant'],
   snack:['avocado','strawberries','raspberries','blueberries','apple','banana','orange','lemon','pear','kiwi','grapes','peach','melon','pineapple','almonds','walnut','hazelnut','peanuts','cashews','pistachios','pumpkinSeeds','flaxSeeds','chiaSeeds','coconut','oliveOil','rapeseedOil','cream','olives']
 };
