@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0"
   },
-  "dependencies": {},
+  "dependencies": {
+    "onnxruntime-web": "1.27.0"
+  },
   "devDependencies": {
     "vite": "^6.0.0"
   }
