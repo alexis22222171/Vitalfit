@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5faf6">
+<title>VitalFit — Banc d’essai IA alimentaire</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#203329;background:#f5faf6;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;padding:22px 14px 40px;max-width:760px;margin-inline:auto}
+header{margin-bottom:20px}h1{font-size:1.55rem;margin:0 0 6px;color:#176b3a}p{line-height:1.5}
+.sub{color:#607168;margin:0}.notice{background:#fff4d8;border:1px solid #f0d99c;padding:12px 14px;border-radius:12px;margin:16px 0}
+.panel{background:white;border:1px solid #e0e9e2;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 3px 14px #183d2410}
+h2{font-size:1.1rem;margin:0 0 12px}.upload{display:block;border:2px dashed #9bb9a3;border-radius:13px;padding:18px;text-align:center;cursor:pointer;color:#276b40}
+input[type=file]{position:absolute;left:-9999px}#preview{display:none;max-width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin:14px auto 0}
+button{border:0;border-radius:10px;padding:11px 15px;font-weight:650;cursor:pointer;background:#e8f2ea;color:#245b35}
+.primary{background:#187b42;color:white}.muted{color:#68786e;font-size:.88rem}
+.food{border:1px solid #e4ebe5;border-radius:13px;padding:12px;margin:10px 0}
+.foodtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.foodtop strong{font-size:1rem}
+.grams{display:flex;align-items:center;gap:8px;margin:12px 0}.grams input{width:90px;padding:8px;border:1px solid #cbd9ce;border-radius:8px;font:inherit}
+.macros{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center}
+.macros div{background:#f3f8f4;border-radius:8px;padding:7px 3px;font-size:.78rem}.macros b{display:block;font-size:.95rem}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.totals div{background:#edf6ef;padding:11px;border-radius:10px;text-align:center}.totals b{display:block;font-size:1.2rem;color:#176b3a}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#added{white-space:pre-line;background:#eff8f0;border-radius:10px;padding:12px;margin-top:12px;display:none}
+@media(max-width:420px){.macros div{font-size:.7rem}.macros b{font-size:.85rem}.totals{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>🥑 VitalFit — Essai IA alimentaire</h1><p class="sub">Prototype indépendant · photos traitées uniquement dans cette page</p></header>
+<div class="notice"><strong>Important :</strong> ceci est un banc d’essai d’interface. Les aliments affichés sont des exemples simulés, pas une reconnaissance par IA. Aucun fichier photo n’est envoyé : l’aperçu reste dans ton navigateur.</div>
+<section class="panel">
+<h2>1. Choisir une photo</h2>
+<label class="upload" for="photo">📷 Appuyer pour choisir une photo du repas<br><span class="muted">L’image est affichée localement, sans téléversement</span></label>
+<input id="photo" type="file" accept="image/*">
+<img id="preview" alt="Aperçu local du repas">
+<p id="filename" class="muted">Aucune photo choisie.</p>
+</section>
+<section class="panel">
+<h2>2. Aliments proposés — exemples simulés</h2>
+<p class="muted">Modifie les quantités : les calories et nutriments se recalculent immédiatement.</p>
+<div id="foods"></div>
+<div class="actions"><button id="add">＋ Ajouter un aliment d’exemple</button><button id="reset">Réinitialiser les exemples</button></div>
+</section>
+<section class="panel">
+<h2>3. Total nutritionnel estimé</h2>
+<div class="totals" id="totals"></div>
+<div class="actions"><button class="primary" id="validate">Valider ces aliments (simulation)</button></div>
+<div id="added"></div>
+<p class="muted">Les valeurs sont des exemples pédagogiques pour tester le calcul, pas des données certifiées ni un avis nutritionnel.</p>
+</section>
+<script>
+const catalog=[
+{name:'Poulet cuit',kcal:165,protein:31,carbs:0,fat:3.6,fiber:0},
+{name:'Riz cuit',kcal:130,protein:2.7,carbs:28,fat:.3,fiber:.4},
+{name:'Tomate',kcal:18,protein:.9,carbs:3.9,fat:.2,fiber:1.2},
+{name:'Fromage',kcal:350,protein:25,carbs:1.5,fat:27,fiber:0},
+{name:'Brocoli cuit',kcal:35,protein:2.4,carbs:7.2,fat:.4,fiber:3.3},
+{name:'Pomme de terre cuite',kcal:87,protein:1.9,carbs:20.1,fat:.1,fiber:1.8}
+];
+let items=[{id:0,grams:120},{id:1,grams:150},{id:2,grams:60}];
+const fmt=n=>Number(n.toFixed(1)).toLocaleString('fr-FR');
+function totals(){return items.reduce((a,it)=>{const f=catalog[it.id],m=it.grams/100;for(const k of ['kcal','protein','carbs','fat','fiber'])a[k]+=f[k]*m;return a},{kcal:0,protein:0,carbs:0,fat:0,fiber:0})}
+function render(){
+ const host=document.querySelector('#foods');host.innerHTML='';
+ items.forEach((it,i)=>{const f=catalog[it.id],m=it.grams/100;
+ const node=document.createElement('article');node.className='food';
+ node.innerHTML='<div class="foodtop"><strong></strong><button type="button" aria-label="Retirer cet aliment">Retirer</button></div><label class="grams">Quantité <input type="number" min="1" max="2000" step="1"> g</label><div class="macros"></div>';
+ node.querySelector('strong').textContent=f.name;
+ const input=node.querySelector('input');input.value=it.grams;input.addEventListener('input',()=>{it.grams=Math.max(0,Math.min(2000,Number(input.value)||0));renderTotals()});
+ node.querySelector('button').addEventListener('click',()=>{items.splice(i,1);render()});
+ const macros=node.querySelector('.macros');[['kcal','kcal'],['protein','Protéines'],['carbs','Glucides'],['fat','Lipides'],['fiber','Fibres']].forEach(([k,label])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=fmt(f[k]*m);d.append(b,document.createTextNode(label));macros.append(d)});
+ host.append(node);
+ });renderTotals();
+}
+function renderTotals(){const t=totals();document.querySelector('#totals').innerHTML='';[['kcal','Calories','kcal'],['protein','Protéines','g'],['carbs','Glucides','g'],['fat','Lipides','g'],['fiber','Fibres','g']].forEach(([k,l,u])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=fmt(t[k])+' '+u;d.append(b,document.createTextNode(l));document.querySelector('#totals').append(d)})}
+document.querySelector('#add').onclick=()=>{items.push({id:(items.length+3)%catalog.length,grams:100});render()};
+document.querySelector('#reset').onclick=()=>{items=[{id:0,grams:120},{id:1,grams:150},{id:2,grams:60}];render();document.querySelector('#added').style.display='none'};
+document.querySelector('#validate').onclick=()=>{const t=totals();const box=document.querySelector('#added');box.style.display='block';box.textContent='✓ Validation simulée — '+items.map(x=>catalog[x.id].name+' ('+x.grams+' g)').join(', ')+'.\nTotal : '+fmt(t.kcal)+' kcal · Protéines '+fmt(t.protein)+' g · Glucides '+fmt(t.carbs)+' g · Lipides '+fmt(t.fat)+' g · Fibres '+fmt(t.fiber)+' g.'};
+document.querySelector('#photo').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file);const img=document.querySelector('#preview');img.src=url;img.style.display='block';document.querySelector('#filename').textContent=file.name+' — aperçu local uniquement.'});
+render();
+</script>
+</body></html>
