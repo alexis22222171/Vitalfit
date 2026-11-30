@@ -1,15 +1,10 @@
 /**
- * Worker isolé pour l'inférence locale.
- * TODO: intégrer les modules/poids audités de NutriLens.
- * Ne jamais transférer, téléverser ou envoyer l'image vers un service distant.
+ * Worker réservé à l'inférence locale.
+ * TODO: adapter et intégrer le runtime et les poids NutriLens audités.
+ * Pas de réseau ni d'envoi d'image dans cette version.
  */
-self.onmessage = async (event) => {
-  const { id, type } = event.data || {};
-  if (type === "analyze") {
-    self.postMessage({
-      id,
-      type: "error",
-      error: "Reconnaissance non intégrée : worker de préparation uniquement."
-    });
-  }
+self.onmessage=async({data})=>{
+ if(data?.type==="analyze"){
+  self.postMessage({id:data.id,type:"error",error:"Le modèle NutriLens n'est pas encore connecté."});
+ }
 };
