@@ -27,8 +27,9 @@ La page HTML existante du banc d'essai reste la référence UX. Ce scaffold ne l
 
 ## Prétraitement local ajouté
 - Worker reçoit un Blob image.
-- Redimensionnement maximum 512 px côté worker.
-- Conversion en pixels RGB, sans requête réseau.
+- Orientation EXIF appliquée au décodage de la photo.
+- Redimensionnement normalisé à 1 280 px sur le plus grand côté, comme le prétraitement NutriLens.
+- Extraction des pixels RGBA attendus par son format `RawImage`, sans requête réseau.
 - Cette étape prépare les entrées modèle; elle ne constitue pas encore une reconnaissance.
 - Compatibilité OffscreenCanvas/createImageBitmap sur les appareils cibles, dont Safari iOS, à vérifier.
 
@@ -69,4 +70,4 @@ Aucune inférence réelle n'est encore branchée dans ce prototype. La compatibi
 - `vite.config.js` configure les workers ES modules et les en-têtes COOP/COEP en développement/preview.
 - `src/ort-runtime.js` centralise les chemins WASM et choisit un seul thread hors contexte cross-origin isolé.
 
-Ces fichiers préparent l'environnement, mais le worker d'analyse n'importe pas encore le runtime et ne charge aucun modèle. Le retour visuel « image préparée » confirme uniquement le redimensionnement et la conversion RGB locale. Aucun build ou test Safari n'a encore été exécuté.
+Ces fichiers préparent l'environnement, mais le worker d'analyse n'importe pas encore le runtime et ne charge aucun modèle. Le retour visuel « image préparée » confirme uniquement le décodage orienté, le redimensionnement et l'extraction RGBA locale. Aucun build ou test Safari n'a encore été exécuté.
