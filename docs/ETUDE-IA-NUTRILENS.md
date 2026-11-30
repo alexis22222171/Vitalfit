@@ -231,3 +231,36 @@ Le candidat YOLO FoodSeg103 reste une piste de comparaison, pas un remplacement 
 Reprendre le prototype NutriLens dans sa branche isolée et avancer par petites étapes : d'abord établir une intégration locale minimale des composants de reconnaissance et de nutrition, puis évaluer les options automatiques de détection multi-aliments. La segmentation guidée SlimSAM peut rester un outil interne d'expérimentation, mais elle ne sera pas présentée comme le parcours utilisateur cible.
 
 Aucune modification de la branche principale VitalFit ni remplacement de l'IA Food-101 tant que le test local et iPhone n'est pas concluant.
+
+
+## Vérification du benchmark publié et cadrage du flux automatique — 30 novembre 2026
+
+Le README actuel du dépôt NutriLens a été relu à nouveau. Il publie un benchmark plus récent sur 39 photos de repas pour le parcours par défaut « plat principal + accompagnements » :
+
+- 32/39 photos dans la plage d'acceptation calorique ;
+- erreur calorique moyenne annoncée : 9,1 % ;
+- 80,6 % des plats nommés correctement ;
+- 6 plats principaux inventés/mal nommés sur le jeu évalué.
+
+Le mode facultatif de séparation complète, évalué sur un jeu antérieur de 20 photos, obtient de meilleurs scores de nommage et de calories, mais génère 16 plats inventés. Le dépôt explique que ces faux positifs ne peuvent pas être éliminés par un simple seuil de confiance et doivent être repérés puis supprimés par l'utilisateur. Ces mesures sont des résultats publiés par l'auteur du dépôt, sur ses propres jeux et critères ; elles ne constituent pas une validation indépendante ni une garantie sur les repas de VitalFit.
+
+### Conséquence pour l'interface VitalFit
+
+Le premier branchement doit respecter le comportement réellement mesuré :
+1. analyser automatiquement la photo entière ;
+2. afficher d'abord le plat principal reconnu ;
+3. ajouter progressivement les accompagnements détectés quand les passes de recherche les trouvent ;
+4. laisser chaque ligne modifiable/supprimable, avec grammes ajustables ;
+5. recalculer immédiatement les calories et macros ;
+6. signaler clairement qu'il s'agit d'estimations et que des aliments peuvent être manqués ou mal nommés.
+
+La séparation complète en multiples éléments reste une expérimentation secondaire, activable seulement si elle peut être présentée avec ses limites et une validation humaine facile. Ne pas la confondre avec une détection exhaustive d'ingrédients.
+
+### Ordre de raccordement technique
+
+- Priorité 1 : reconnaître le plat principal sur l'image entière avec les composants NutriLens locaux.
+- Priorité 2 : reproduire les passes d'accompagnements du plate-analyzer et afficher leurs résultats au fil de l'analyse.
+- Priorité 3 : raccorder les résultats au contrat normalizeFoodResult du prototype et au calcul nutritionnel déjà fonctionnel.
+- Priorité 4 : mesurer ensuite la séparation complète, les faux positifs, le temps de calcul et la mémoire.
+
+Le prétraitement RGB actuellement présent dans notre worker n'est qu'une étape préparatoire : il ne réalise aucune inférence et ne doit pas être décrit comme une reconnaissance d'aliments. Le prochain changement de code doit donc porter sur l'intégration réelle du premier classifieur local et de ses poids, après audit des licences et du mode de chargement, et non sur une nouvelle simulation d'interface.
