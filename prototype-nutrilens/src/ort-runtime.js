@@ -4,7 +4,8 @@ import * as ort from 'onnxruntime-web';
 // Keep the WASM binaries beside the app so the prototype can run from a
 // subdirectory (for example GitHub Pages) without hard-coding the domain.
 const basePath = import.meta.env?.BASE_URL || '/';
-const assetPath = new URL(`${basePath.replace(/\\/?$/, '/') }ort/`, self.location.origin).href;
+const normalizedBase = basePath.endsWith('/') ? basePath : basePath + '/';
+const assetPath = new URL(normalizedBase + 'ort/', self.location.origin).href;
 ort.env.wasm.wasmPaths = assetPath;
 // GitHub Pages may not provide cross-origin isolation: fall back to one thread.
 ort.env.wasm.numThreads = self.crossOriginIsolated
