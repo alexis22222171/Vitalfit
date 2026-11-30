@@ -12,7 +12,7 @@ const target = join(root, 'public', 'ort');
 await rm(target, { recursive: true, force: true });
 await mkdir(target, { recursive: true });
 const names = await readdir(source);
-const selected = names.filter((name) => /^ort-wasm.*\\.wasm$/.test(name) && !/training|node/.test(name));
+const selected = names.filter((name) => /^ort-wasm.*\.wasm$/.test(name) && !/training|node/.test(name));
 if (!selected.length) throw new Error('Aucun binaire WASM ONNX Runtime trouvé dans '+source);
 for (const name of selected) await copyFile(join(source, name), join(target, name));
 console.log(`Préparé ${selected.length} fichier(s) ONNX Runtime dans public/ort.`);
