@@ -183,3 +183,31 @@ Le candidat FoodSeg103/YOLO11l est plus proche du besoin : il vise la segmentati
 6. Seulement si les résultats sont satisfaisants, brancher les étiquettes détectées sur la table nutritionnelle VitalFit et proposer des grammes modifiables.
 
 **Décision :** ne pas développer le parcours de segmentation par toucher. Tester d'abord un modèle de segmentation multi-aliments automatique. Aucun changement de la branche principale ni de l'IA actuelle tant que cette piste n'est pas validée.
+
+
+## Vérification ONNX, taille et licence YOLO — 30 novembre 2026
+
+### Taille et export
+
+- Le checkpoint alimentaire YOLO11l repéré est un fichier `best.pt` de 222 MB. La fiche du dépôt documente uniquement l'utilisation Python avec Ultralytics ; elle ne fournit pas de fichier ONNX prêt à télécharger.
+- Ultralytics propose bien des exports ONNX dans sa documentation générale, mais cela ne prouve pas que ce checkpoint précis a déjà été exporté, testé ou validé dans ONNX Runtime Web/Safari.
+- Les variantes génériques YOLO11n-seg et YOLO11s-seg ont respectivement 2,9 M et 10,1 M paramètres, contre 27,6 M pour YOLO11l-seg. Elles sont nettement plus compactes en architecture, mais elles sont pré-entraînées sur COCO-Seg (80 classes génériques), pas sur les 103 catégories alimentaires de FoodSeg103. Elles ne remplacent donc pas le checkpoint alimentaire sans entraînement/ajustement spécifique.
+- Un dépôt de projet étudiant décrit une piste YOLO11s FoodSeg103 et des exports ONNX/TFLite/CoreML, mais ce dépôt doit être audité séparément : poids exacts, reproductibilité, métriques, licences des données et des modèles. Ce n'est pas encore une preuve de compatibilité iPhone.
+
+### Alerte de licence à résoudre avant toute réutilisation
+
+Une incohérence apparaît entre les métadonnées du checkpoint communautaire (qui déclarent Apache-2.0) et les indications officielles d'Ultralytics : la page officielle précise que les modèles YOLO entraînés ou ajustés avec Ultralytics relèvent par défaut d'AGPL-3.0, et qu'une licence Enterprise est nécessaire si l'on veut éviter de publier l'ensemble du projet sous AGPL-3.0. La fiche officielle YOLO11 sur Hugging Face indique également AGPL-3.0.
+
+Sources :
+- https://www.ultralytics.com/license
+- https://huggingface.co/Ultralytics/YOLO11
+- https://huggingface.co/arunapb/yolo11l-food-segmentation
+- https://github.com/atipongsena/FoodSeg-YOLO11-Calorie-Estimation
+
+La déclaration Apache-2.0 du dépôt communautaire ne suffit donc pas à établir que les poids sont réutilisables sous Apache-2.0. Il faut obtenir une clarification fiable sur les droits du checkpoint et examiner les conditions applicables au projet VitalFit avant de l'utiliser. Aucun achat de licence n'est envisagé.
+
+### Décision
+
+Ne pas intégrer ni télécharger les 222 MB dans VitalFit à ce stade. Ne pas considérer le checkpoint comme libre d'utilisation sur la seule base de son étiquette Apache-2.0. La piste reste intéressante techniquement, mais elle est suspendue jusqu'à clarification de licence et preuve d'un export ONNX compatible navigateur.
+
+La suite de recherche doit privilégier un modèle alimentaire multi-instance dont les poids et le code ont une licence cohérente, explicite et compatible avec VitalFit, et dont une version compacte ONNX peut être testée localement. Le Food-101 actuel reste inchangé.
