@@ -108,3 +108,36 @@ Ne pas importer l'application NutriLens entière : elle contient un journal, des
 
 
 **Statut :** audit technique réalisé et prochaine étape définie ; aucun modèle n'a encore été intégré ni testé sur iPhone. La branche principale VitalFit et son IA actuelle restent inchangées.
+
+
+## Étape suivante — audit des modules réutilisables (30 novembre 2026)
+
+Les manifestes et le code des modules du dépôt NutriLens ont été consultés directement :
+
+- `@nutrilens/food-segmentation` est annoncé MIT et encapsule SlimSAM via ONNX Runtime. Son API prend une ou plusieurs coordonnées de points (positifs/négatifs) sur l'image, puis renvoie un masque, une boîte englobante et une fraction de surface.
+- Le code de segmentation montre explicitement un parcours guidé : l'utilisateur touche la zone de l'aliment, le modèle segmente cette zone. Cela permet d'isoler un aliment à la fois, mais ne constitue pas un détecteur automatique qui trouve tous les ingrédients sans intervention.
+- Le paquet `@nutrilens/food-recognition` est annoncé MIT et combine classification Food-101 et tête CLIP à vocabulaire ouvert. Cette déclaration de licence du code ne règle pas à elle seule les licences des poids téléchargés.
+- Le paquet `@nutrilens/nutrition-engine` est annoncé MIT ; sa base dérivée et ses fichiers de données gardent leurs propres obligations de licence et d'attribution.
+- Le dépôt est un monorepo npm workspaces en ES modules. Son worker d'inférence importe les paquets internes et utilise ONNX Runtime. Une intégration dans la page HTML monolithique actuelle n'est donc pas un simple script à ajouter : il faut une petite chaîne de build et un worker séparé.
+
+### Choix technique pour la première intégration réelle
+
+Construire un prototype guidé et local, par étapes :
+1. conserver la sélection photo locale ;
+2. permettre de toucher une zone d'aliment sur la photo ;
+3. segmenter cette zone avec SlimSAM et afficher le contour pour validation ;
+4. classifier le recadrage/segment isolé avec le modèle local ;
+5. proposer une correspondance nutritionnelle, avec nom et grammes modifiables ;
+6. permettre de répéter l'opération pour chaque élément du repas et recalculer les totaux.
+
+Ce premier jalon ne doit pas prétendre détecter seul tous les ingrédients. Il permet de valider la segmentation et la reconnaissance d'un élément choisi, puis d'étudier une détection plus automatique séparément.
+
+### Conditions toujours bloquantes
+
+- Vérifier les licences exactes des poids SlimSAM, Swin et CLIP, et des bases nutritionnelles avant de les redistribuer.
+- Écarter ou remplacer tout poids dont les conditions ne conviennent pas à une application personnelle distribuée.
+- Mesurer les téléchargements, la mémoire et le fonctionnement Safari/iPhone.
+- Vérifier dans l'onglet Réseau qu'aucune photo ni donnée d'image n'est envoyée à un serveur. Seuls les fichiers de modèle autorisés peuvent être téléchargés.
+- Ne pas toucher à `main` ni remplacer l'IA Food-101 existante à ce stade.
+
+**Statut :** les interfaces des modules de segmentation, reconnaissance et nutrition ont été inspectées ; aucun poids n'a été intégré ou validé sur iPhone. La prochaine tâche de code est un petit prototype séparé de segmentation guidée avec un poids dont la licence aura été vérifiée.
