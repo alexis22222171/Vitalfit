@@ -89,6 +89,13 @@ button:active{transform:scale(.99)}
 <p>11 exercices · 8 répétitions chacun</p>
 <p class="small">Regarde le dessin et les conseils avant de commencer. Fais les mouvements lentement, sans forcer.</p>
 <div class="timer"><span class="small">Objectif de séance : 5 minutes</span><br><strong id="sessionTime">05:00</strong><div class="progress"><div class="bar" id="sessionBar"></div></div><div class="timer-controls"><button id="timerStart">Démarrer</button><button class="secondary" id="timerReset">Remettre à zéro</button></div><p class="small" id="timerNote">Le chronomètre continue après 5 minutes si nécessaire.</p></div>
+<div id="exerciseMode" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px">
+<button type="button" class="modeChoice" data-mode="Sans haltères" style="margin:0;background:#424242;color:white;border:2px solid #424242">Sans haltères</button>
+<button type="button" class="modeChoice" data-mode="1 kg" style="margin:0;background:#1677FF;color:white;border:2px solid #1677FF">1 kg</button>
+<button type="button" class="modeChoice" data-mode="3 kg" style="margin:0;background:#00A651;color:white;border:2px solid #00A651">3 kg</button>
+<button type="button" class="modeChoice" data-mode="5 kg" style="margin:0;background:#FF7A00;color:white;border:2px solid #FF7A00">5 kg</button>
+</div>
+<p id="modeNote" class="small" style="margin-top:-5px">Mode choisi : Sans haltères</p>
 <div id="exerciseList"></div>
 <p id="exerciseProgress" class="small">0 / 11 exercices terminés</p>
 <button class="secondary" id="resetExercises">Réinitialiser la séance</button>
@@ -97,6 +104,18 @@ button:active{transform:scale(.99)}
 <footer>VitalFit · Mon bien-être, à mon rythme 💚<br>Version personnelle de test</footer>
 </main>
 <script>
+let exerciseMode='Sans haltères';
+document.querySelectorAll('.modeChoice').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  exerciseMode=btn.dataset.mode;
+  document.getElementById('modeNote').textContent='Mode choisi : '+exerciseMode;
+  document.querySelectorAll('.modeChoice').forEach(b=>b.style.filter='brightness(.78)');
+  btn.style.filter='brightness(1)';
+  btn.style.boxShadow='0 0 0 3px #ffffff,0 0 0 5px '+btn.style.backgroundColor;
+  document.querySelectorAll('.modeChoice').forEach(b=>{if(b!==btn)b.style.boxShadow='none';});
+ });
+});
+document.querySelector('.modeChoice[data-mode="Sans haltères"]').click();
 const today = new Date().toLocaleDateString('fr-FR');
 const KEY = 'vitalfit-personal-v1';
 let state = {date:today, carbs:0, water:0, done:[], dayNutrition:{meals:0,calories:0,protein:0,carbs:0,fiber:0,fat:0}};
