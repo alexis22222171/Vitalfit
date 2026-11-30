@@ -384,11 +384,11 @@ function addPresetFoodButton(food,key){
   const btn=document.createElement('button');
   btn.type='button';
   btn.className='secondary';
-  btn.style.cssText='display:flex;align-items:center;gap:7px;justify-content:flex-start;text-align:left';
+  btn.style.cssText='display:flex;align-items:center;gap:5px;justify-content:flex-start;text-align:left;min-width:0;width:100%;padding:8px 9px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:13px';
   const dot=document.createElement('span');
   dot.setAttribute('aria-hidden','true');
-  dot.style.cssText='display:inline-block;flex:0 0 12px;width:12px;height:12px;border-radius:50%;background:'+style.color+';border:1px solid #0002';
-  const label=document.createElement('span');label.textContent=food.name;
+  dot.style.cssText='display:inline-block;flex:0 0 8px;width:8px;height:8px;min-width:8px;min-height:8px;border-radius:50%;background:'+style.color+';border:1px solid #0002';
+  const label=document.createElement('span');label.textContent=food.name;label.style.cssText='min-width:0;flex:1;white-space:normal;overflow-wrap:anywhere';
   btn.append(dot,label);
   btn.setAttribute('aria-label',food.name+' — moment indicatif : '+style.label);
   btn.addEventListener('click',()=>{
