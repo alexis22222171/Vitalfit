@@ -31,3 +31,32 @@ La page HTML existante du banc d'essai reste la référence UX. Ce scaffold ne l
 - Conversion en pixels RGB, sans requête réseau.
 - Cette étape prépare les entrées modèle; elle ne constitue pas encore une reconnaissance.
 - Compatibilité OffscreenCanvas/createImageBitmap sur les appareils cibles, dont Safari iOS, à vérifier.
+
+
+## Analyse automatique NutriLens — intégration ciblée
+
+L'audit du dépôt amont confirme que son parcours automatique par défaut ne segmente pas tous les ingrédients. Il procède ainsi :
+
+1. classification de la photo entière avec Swin Food-101 + MobileCLIP-S2 et fusion des scores ;
+2. affichage immédiat du plat principal ;
+3. si ce plat possède une liste d'accompagnements connus, classification de quatre quadrants ;
+4. seconde passe facultative sur les huit tuiles extérieures d'une grille 3×3, avec un seuil plus strict ;
+5. conversion des accompagnements retenus en portions typiques, puis édition possible dans l'interface.
+
+Les modules amont utiles sont `@nutrilens/food-recognition`, `@nutrilens/plate-analyzer`, `@nutrilens/image-preprocess`, `@nutrilens/portion-estimator` et `@nutrilens/nutrition-engine`. Le code de ces paquets est annoncé MIT. Le modèle Swin Food-101 est indiqué Apache-2.0 ; MobileCLIP-S2 est soumis à la licence Apple AML, à vérifier avant redistribution. Les fichiers de modèles sont téléchargés séparément et ne sont pas inclus dans le dépôt de code.
+
+### Chargement des modèles requis
+
+Le script amont télécharge notamment :
+- Swin Food-101 `model_int8.onnx` ;
+- MobileCLIP-S2 `vision_model_fp16.onnx` ;
+- les embeddings de vocabulaire pré-calculés (le text encoder n'est utilisé qu'au build) ;
+- SlimSAM encoder et decoder ONNX, uniquement pour les fonctions de segmentation/portions qui en ont besoin.
+
+Le modèle CLIP vision fp16 est retenu par l'auteur amont car la quantification int8 dégrade fortement ses similarités. Ne pas remplacer ce fichier par un int8 sans refaire les mesures.
+
+### Étape de développement en cours
+
+Le prototype conserve pour l'instant son prétraitement RGB local et son contrat de résultats éditables. La prochaine intégration nécessite d'importer les modules MIT amont dans une petite structure npm workspaces/Vite, d'ajouter `onnxruntime-web`, puis de charger les fichiers ONNX et le vocabulaire dans le worker. Le premier jalon sera la classification entière de l'image ; les deux passes d'accompagnements viendront ensuite. Les modèles ne doivent pas être copiés dans Git : ils seront servis comme ressources statiques et mis en cache localement.
+
+Aucune inférence réelle n'est encore branchée dans ce prototype. La compatibilité Safari/iPhone, les licences des poids et la taille réelle du téléchargement restent à vérifier avant déploiement.
