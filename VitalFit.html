@@ -106,6 +106,15 @@ try {
 } catch(e) {}
 function save(){ try{localStorage.setItem(KEY, JSON.stringify(state));}catch(e){} }
 function render(){
+  if(!state.dayNutrition)state.dayNutrition={meals:0,calories:0,protein:0,carbs:0,fiber:0,fat:0};
+  const dn=state.dayNutrition;
+  document.getElementById('dayMealCount').textContent=dn.meals+' repas validé'+(dn.meals>1?'s':'');
+  document.getElementById('dayCalories').textContent=Math.round(dn.calories)+' kcal';
+  document.getElementById('dayProtein').textContent=dn.protein.toFixed(1)+' g';
+  document.getElementById('dayCarbs').textContent=dn.carbs.toFixed(1)+' g';
+  document.getElementById('dayNetCarbs').textContent=Math.max(0,dn.carbs-dn.fiber).toFixed(1)+' g';
+  document.getElementById('dayFat').textContent=dn.fat.toFixed(1)+' g';
+  document.getElementById('dayFiber').textContent=dn.fiber.toFixed(1)+' g';
   const carbValue=document.getElementById('carbValue');
   carbValue.textContent = `${state.carbs} / 30 g`;
   carbValue.style.color = state.carbs > 30 ? '#c62828' : '';
@@ -380,6 +389,9 @@ document.getElementById('validateMeal').addEventListener('click',()=>{
     return;
   }
   const t=totals();
+  if(!state.dayNutrition)state.dayNutrition={meals:0,calories:0,protein:0,carbs:0,fiber:0,fat:0};
+  state.dayNutrition.meals++;
+  for(const key of ['calories','protein','carbs','fiber','fat'])state.dayNutrition[key]+=t[key];
   const mealNet=Math.round(Math.max(0,t.carbs-t.fiber)*10)/10;
   state.carbs=Math.round((state.carbs+mealNet)*10)/10;
   save();render();
