@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const require = createRequire(import.meta.url);
-const packageJson = require.resolve('onnxruntime-web/package.json');
-const source = join(dirname(packageJson), 'dist');
+const runtimeEntry = require.resolve('onnxruntime-web');
+const source = dirname(runtimeEntry);
 const target = join(root, 'public', 'ort');
 await rm(target, { recursive: true, force: true });
 await mkdir(target, { recursive: true });
