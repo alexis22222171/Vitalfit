@@ -98,6 +98,11 @@ button:active{transform:scale(.99)}
 </div>
 <p id="modeNote" class="small" style="margin-top:-5px">Mode choisi : Sans haltères</p>
 <div id="exerciseList"></div>
+<div id="exerciseReward" style="display:none;margin:16px 0;padding:16px 12px;border-radius:14px;background:#e8f7ed;color:#176b35;text-align:center;border:1px solid #b8e3c5">
+ <div style="font-size:28px;font-weight:900;line-height:1.2">🔥 30 000 calories brûlées !</div>
+ <div style="font-size:18px;font-weight:800;margin-top:6px">Bravo, séance terminée ! 💪</div>
+ <div style="font-size:12px;margin-top:5px">Estimation indicative pour l’ensemble des 11 exercices</div>
+</div>
 <p id="exerciseProgress" class="small">0 / 11 exercices terminés</p>
 <button class="secondary" id="resetExercises">Réinitialiser la séance</button>
 </section>
@@ -205,6 +210,7 @@ function playBravoSound(){
 }
 function renderExercises(){
  const list=document.getElementById('exerciseList');list.innerHTML='';
+ document.getElementById('exerciseReward').style.display=state.done.length===11?'block':'none';
  exercises.forEach(([name,tip],i)=>{
   const row=document.createElement('div');row.className='exercise';
   const art=document.createElement('div');art.className='exercise-art';
