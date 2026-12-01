@@ -28,13 +28,19 @@ Le chargeur attend sept ressources statiques sous `public/` :
 
 - `models/swin-food101/config.json`
 - `models/swin-food101/onnx/model_int8.onnx`
-- `models/mobileclip-s2/onnx/vision_model_fp16.onnx`
+- `models/mobileclip-s2/onnx/vision_model_int8.onnx`
 - `data/vocabulary.json`
 - `data/label-embeddings.json`
 - `data/label-embeddings.bin`
 - `data/nutrition-db.json`
 
-Les poids ONNX et les données générées ne sont pas inclus dans le dépôt. `npm run assets:fetch` télécharge les trois premiers fichiers (configuration Swin, poids Swin int8 et poids MobileCLIP vision fp16) depuis les dépôts Hugging Face publics. `npm run assets:fetch:prep` récupère séparément les sources de préparation : vocabulaire et table des nutriments amont, archive USDA FNDDS, encodeur texte MobileCLIP et tokenizer. Ces ressources sont destinées à la génération locale des données ; elles ne sont pas chargées dans le navigateur. Le téléchargement est repris si un fichier existe déjà et les fichiers incomplets sont supprimés. Ces commandes téléchargent les entrées de préparation. Décompresser ensuite `tools/data/fndds.zip` dans `tools/data/fndds/` (le dossier extrait doit commencer par `FoodData`). La commande `npm run data:build` génère `public/data/nutrition-db.json`, `public/data/vocabulary.json` et `tools/data/mapping-report.txt` à partir des seules données USDA. Le script adapté ne lit et n'applique aucun overlay de vérification payant. Il conserve les contrôles de cohérence nutritionnelle et les références de contrôle amont. Le contrôle `assets:check` restera incomplet tant que les embeddings n'auront pas été générés. Le modèle CLIP vision fp16 est conservé conformément au choix amont ; le remplacer par une version quantifiée nécessiterait de refaire les mesures de similarité. La licence du code amont et celle de chaque poids doivent être vérifiées séparément avant redistribution.
+Les poids ONNX et les données générées ne sont pas inclus dans le dépôt. `npm run assets:fetch` télécharge la configuration Swin, les poids Swin int8 et les poids MobileCLIP vision int8 depuis les dépôts Hugging Face publics. La variante MobileCLIP int8 est retenue pour limiter la taille du téléchargement (36,7 Mo au lieu de 71,7 Mo pour la variante fp16 publiée) et viser une exécution CPU/WASM plus adaptée aux appareils mobiles ; la compatibilité effective reste à confirmer par un vrai chargement ONNX dans le navigateur. [Fichiers ONNX MobileCLIP-S2](https://huggingface.co/Xenova/mobileclip_s2/tree/main/onnx)
+
+Le prétraitement MobileCLIP suit la configuration publique du modèle : redimensionnement du côté court à 256 px, recadrage central 256 × 256 et conversion RGB en valeurs 0–1 sans normalisation additionnelle. [Configuration de prétraitement MobileCLIP-S2](https://huggingface.co/Xenova/mobileclip_s2/blob/main/preprocessor_config.json)
+
+`npm run assets:fetch:prep` récupère séparément les sources de préparation : vocabulaire et table des nutriments amont, archive USDA FNDDS, encodeur texte MobileCLIP et tokenizer. Ces ressources servent à générer les données locales et ne sont pas chargées dans le navigateur. Décompresser ensuite `tools/data/fndds.zip` dans `tools/data/fndds/` (le dossier extrait doit commencer par `FoodData`). La commande `npm run data:build` génère `public/data/nutrition-db.json`, `public/data/vocabulary.json` et `tools/data/mapping-report.txt` à partir des seules données USDA. Le script ne lit et n'applique aucun overlay de vérification payant. Il conserve les contrôles de cohérence nutritionnelle et les références de contrôle amont.
+
+Le contrôle `assets:check` reste incomplet tant que les embeddings n'ont pas été générés. La licence du code amont et celle de chaque poids doivent être vérifiées séparément avant redistribution.
 
 La base nutritionnelle dérivée de USDA FNDDS doit contenir les cinq champs nécessaires aux calculs : kcal, protéines, glucides, lipides et fibres. Le contrôle de couverture distingue les aliments du vocabulaire qui n'ont pas de fiche nutritionnelle exploitable.
 
@@ -55,7 +61,7 @@ npm run build
 npm run dev
 ```
 
-`npm run assets:fetch` requiert une connexion internet lors du téléchargement initial. Les modèles sont ensuite servis localement par l'application ; les photos ne sont jamais téléversées. La génération des embeddings nécessite l'encodeur texte et le tokenizer téléchargés par assets:fetch:prep ; elle s'exécute localement avec onnxruntime-node et @huggingface/transformers. Les commandes de test et de build doivent encore être exécutées dans un environnement Node avec les dépendances installées ; le build, les tests en conditions réelles, les temps de calcul et la compatibilité Safari/iPhone restent à vérifier.
+`npm run assets:fetch` requiert une connexion internet lors du téléchargement initial. Les modèles sont ensuite servis localement par l'application ; les photos ne sont jamais téléversées. La génération des embeddings nécessite l'encodeur texte et le tokenizer téléchargés par assets:fetch:prep ; elle s'exécute localement avec onnxruntime-node et @huggingface/transformers. Les tests de CI valident le code et la compilation, pas les téléchargements, la génération des données ni l'inférence réelle. Le build en conditions réelles, les temps de calcul et la compatibilité Safari/iPhone restent à vérifier.
 
 ## Limites connues
 
