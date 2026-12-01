@@ -28,12 +28,12 @@ if (failed) process.exitCode = 1;
 else {
   const readJson = async (path) => JSON.parse(await readFile(join(root, path), "utf8"));
   const [config, vocab, metadata, nutritionDb] = await Promise.all([
-    readJson("models/swin-food101/config.json"),
-    readJson("data/vocabulary.json"),
-    readJson("data/label-embeddings.json"),
-    readJson("data/nutrition-db.json")
+    readJson("public/models/swin-food101/config.json"),
+    readJson("public/data/vocabulary.json"),
+    readJson("public/data/label-embeddings.json"),
+    readJson("public/data/nutrition-db.json")
   ]);
-  const binaryBytes = (await stat(join(root, "data/label-embeddings.bin"))).size;
+  const binaryBytes = (await stat(join(root, "public/data/label-embeddings.bin"))).size;
   const checks = [
     ["Configuration Swin", validateSwinConfig(config)],
     ["Vocabulaire", validateVocabulary(vocab)],
