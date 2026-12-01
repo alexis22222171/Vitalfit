@@ -1,4 +1,4 @@
-import { validateEmbeddingMetadata, validateSwinConfig } from "./model-assets.js";
+import { validateEmbeddingMetadata, validateSwinConfig, validateVocabulary } from "./model-assets.js";
 import { validateNutritionDatabase } from "./nutrition-db.js";
 
 async function fetchJson(url) {
@@ -26,6 +26,8 @@ export async function loadNutriLensModels(ort, baseUrl) {
     fetchBinary(local("data/label-embeddings.bin")),
     fetchJson(local("data/nutrition-db.json"))
   ]);
+  const vocabularyCheck = validateVocabulary(vocabulary);
+  if (!vocabularyCheck.valid) throw new Error("Vocabulaire invalide : " + vocabularyCheck.reason);
   const swinCheck = validateSwinConfig(config);
   if (!swinCheck.valid) throw new Error("Configuration Swin invalide : " + swinCheck.reason);
   const embeddingCheck = validateEmbeddingMetadata(vocabulary, embeddingMeta, embeddingBytes.byteLength);
