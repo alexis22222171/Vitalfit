@@ -4,6 +4,7 @@ import { REQUIRED_MODEL_ASSETS, validateAssetInventory, validateEmbeddingMetadat
 
 test('inventory reports missing files and readiness', () => {
   assert.equal(validateAssetInventory(REQUIRED_MODEL_ASSETS).ready, true);
+  assert.ok(REQUIRED_MODEL_ASSETS.includes('data/nutrition-db.json'));
   const partial = validateAssetInventory(REQUIRED_MODEL_ASSETS.slice(0, 3));
   assert.equal(partial.ready, false);
   assert.equal(partial.missing.length, 3);
