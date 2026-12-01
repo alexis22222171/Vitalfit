@@ -7,6 +7,7 @@ import { ort } from "./ort-runtime.js";
 import { loadNutriLensModels } from "./model-loader.js";
 import { createFoodInference } from "./model-inference.js";
 import { findAutomaticCompanions } from "./companions.js";
+import { nutrientsForDetectedFood } from "./nutrition-db.js";
 
 const ANALYSIS_SIDE = 1280;
 let modelLoadPromise = null;
@@ -73,6 +74,11 @@ self.onmessage = async ({ data }) => {
         known.add(companion.id);
       }
     }
+    foods = foods.map((candidate) => {
+      const entry = byId.get(candidate.id);
+      const nutrition = nutrientsForDetectedFood(entry, models.nutritionDb);
+      return nutrition ? { ...candidate, grams: candidate.grams || nutrition.grams, per100g: nutrition.per100g, nutritionAvailable: true } : { ...candidate, nutritionAvailable: false };
+    });
     self.postMessage({ id, type: "candidates", foods, isFood: result.isFood, uncertain: result.uncertain, nonFoodMass: result.nonFoodMass, imageWidth: prepared.width, imageHeight: prepared.height });
   } catch (err) {
     const message = err?.message || "Erreur de préparation ou de chargement local.";
