@@ -5,9 +5,11 @@
  */
 import { ort } from "./ort-runtime.js";
 import { loadNutriLensModels } from "./model-loader.js";
+import { createFoodInference } from "./model-inference.js";
 
 const ANALYSIS_SIDE = 1280;
 let modelLoadPromise = null;
+let recognizePromise = null;
 
 async function prepareImage(blob) {
   if (!(blob instanceof Blob)) throw new Error("Image invalide.");
@@ -45,9 +47,11 @@ self.onmessage = async ({ data }) => {
     self.postMessage({ id, type: "prepared", width: prepared.width, height: prepared.height, pixelCount: prepared.width * prepared.height, channels: 4, format: "RGBA" });
     self.postMessage({ id, type: "status", stage: "loading", message: "Vérification et chargement des modèles locaux…" });
     const models = await loadModelsOnce();
-    // Les sessions et leurs ressources sont maintenant prêtes. Ne pas annoncer
-    // de détection avant le raccordement des prétraitements et de la fusion.
-    self.postMessage({ id, type: "model-unavailable", message: "Modèles chargés localement. Le calcul de reconnaissance et l'estimation des portions restent à raccorder : aucun aliment n'a encore été détecté.", modelReady: true, modelCount: 2, imageWidth: prepared.width, imageHeight: prepared.height });
+    if (!recognizePromise) recognizePromise = Promise.resolve(createFoodInference(ort, models));
+    const recognize = await recognizePromise;
+    self.postMessage({ id, type: "status", stage: "inference", message: "Reconnaissance locale en cours…" });
+    const result = await recognize(prepared);
+    self.postMessage({ id, type: "candidates", foods: result.foods, isFood: result.isFood, uncertain: result.uncertain, nonFoodMass: result.nonFoodMass, imageWidth: prepared.width, imageHeight: prepared.height });
   } catch (err) {
     const message = err?.message || "Erreur de préparation ou de chargement local.";
     self.postMessage({ id, type: "model-unavailable", message: "Analyse locale indisponible : " + message + " Aucune photo n'a été transmise.", modelReady: false });
