@@ -1,13 +1,19 @@
 /**
- * Prétraitement local compatible RawImage NutriLens.
- * Aucune photo ni pixel ne quitte ce worker.
+ * Worker d'analyse : photo et pixels restent sur l'appareil.
+ * Le chargement ONNX est local ; la prédiction sera branchée après validation
+ * des poids et des prétraitements propres à chaque modèle.
  */
+import { ort } from "./ort-runtime.js";
+import { loadNutriLensModels } from "./model-loader.js";
+
 const ANALYSIS_SIDE = 1280;
+let modelLoadPromise = null;
+
 async function prepareImage(blob) {
   if (!(blob instanceof Blob)) throw new Error("Image invalide.");
   const bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
   try {
-    const scale = ANALYSIS_SIDE / Math.max(bitmap.width, bitmap.height);
+    const scale = Math.min(1, ANALYSIS_SIDE / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(1, Math.round(bitmap.width * scale));
     const height = Math.max(1, Math.round(bitmap.height * scale));
     const canvas = new OffscreenCanvas(width, height);
@@ -18,15 +24,32 @@ async function prepareImage(blob) {
     return { width, height, data };
   } finally { bitmap.close(); }
 }
+
+function loadModelsOnce() {
+  if (!modelLoadPromise) {
+    const basePath = import.meta.env?.BASE_URL || "/";
+    modelLoadPromise = loadNutriLensModels(ort, basePath).catch((error) => {
+      modelLoadPromise = null;
+      throw error;
+    });
+  }
+  return modelLoadPromise;
+}
+
 self.onmessage = async ({ data }) => {
   if (data?.type !== "analyze" || !data.image) return;
-  const id=data.id;
+  const id = data.id;
   try {
-    self.postMessage({id,type:"status",stage:"preparing",message:"Préparation locale de l'image…"});
-    const prepared=await prepareImage(data.image);
-    self.postMessage({id,type:"prepared",width:prepared.width,height:prepared.height,pixelCount:prepared.width*prepared.height,channels:4,format:"RGBA"});
-    self.postMessage({id,type:"model-unavailable",message:"Image prête. Les modèles NutriLens ne sont pas encore installés : aucune reconnaissance n'a été effectuée."});
-  } catch(err) {
-    self.postMessage({id,type:"error",error:err?.message||"Erreur de prétraitement local."});
+    self.postMessage({ id, type: "status", stage: "preparing", message: "Préparation locale de l'image…" });
+    const prepared = await prepareImage(data.image);
+    self.postMessage({ id, type: "prepared", width: prepared.width, height: prepared.height, pixelCount: prepared.width * prepared.height, channels: 4, format: "RGBA" });
+    self.postMessage({ id, type: "status", stage: "loading", message: "Vérification et chargement des modèles locaux…" });
+    const models = await loadModelsOnce();
+    // Les sessions et leurs ressources sont maintenant prêtes. Ne pas annoncer
+    // de détection avant le raccordement des prétraitements et de la fusion.
+    self.postMessage({ id, type: "model-unavailable", message: "Modèles chargés localement. Le calcul de reconnaissance et l'estimation des portions restent à raccorder : aucun aliment n'a encore été détecté.", modelReady: true, modelCount: 2, imageWidth: prepared.width, imageHeight: prepared.height });
+  } catch (err) {
+    const message = err?.message || "Erreur de préparation ou de chargement local.";
+    self.postMessage({ id, type: "model-unavailable", message: "Analyse locale indisponible : " + message + " Aucune photo n'a été transmise.", modelReady: false });
   }
 };
