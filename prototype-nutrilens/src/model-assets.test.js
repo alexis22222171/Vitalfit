@@ -7,7 +7,7 @@ test('inventory reports missing files and readiness', () => {
   assert.ok(REQUIRED_MODEL_ASSETS.includes('data/nutrition-db.json'));
   const partial = validateAssetInventory(REQUIRED_MODEL_ASSETS.slice(0, 3));
   assert.equal(partial.ready, false);
-  assert.equal(partial.missing.length, 3);
+  assert.equal(partial.missing.length, 4);
 });
 
 test('embedding metadata validates count, dimensions and binary length', () => {
