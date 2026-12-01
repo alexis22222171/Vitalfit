@@ -11,7 +11,7 @@ test("rejects non-image and empty blobs", () => {
   assert.equal(validateImageBlob(new Blob([], { type: "image/png" })).valid, false);
 });
 test("rejects files larger than 20 MiB", () => {
-  const oversized = { [Symbol.hasInstance]: () => true, type: "image/jpeg", size: MAX_IMAGE_BYTES + 1 };
+  const oversized = new Blob([new Uint8Array(MAX_IMAGE_BYTES + 1)], { type: "image/jpeg" });
   assert.equal(validateImageBlob(oversized).valid, false);
 });
 test("requires at least 64 pixels in both dimensions", () => {
