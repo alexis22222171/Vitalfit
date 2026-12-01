@@ -7,7 +7,6 @@
 import { ort } from "./ort-runtime.js";
 import { loadNutriLensModels } from "./model-loader.js";
 import { createFoodInference } from "./model-inference.js";
-import { findAutomaticCompanions } from "./companions.js";
 import { nutrientsForDetectedFood } from "./nutrition-db.js";
 import { validateImageBlob, validateImageDimensions } from "./image-validation.js";
 import { isReliableFoodPrediction } from "./prediction-filter.js";
@@ -69,27 +68,8 @@ self.onmessage = async ({ data }) => {
     if (!isCurrent(id)) return;
     let foods = isReliableFoodPrediction(result) ? [result.foods[0]] : [];
     const byId = new Map(models.vocabulary.map((entry) => [entry.id, entry]));
-    if (isReliableFoodPrediction(result) && foods[0]) {
-      const companions = await findAutomaticCompanions({
-        image: prepared,
-        mainId: foods[0].id,
-        classify: async (region) => {
-          const prediction = await recognize(region);
-          return { top: isReliableFoodPrediction(prediction) ? prediction.foods.map((food) => ({ id: food.id, prob: food.confidence })) : [] };
-        },
-        foodById: (id) => { const food = models.nutritionDb.foods[id]; return food ? { ...food, grams: food.prior?.serve || 100 } : null; },
-        shouldCancel: () => !isCurrent(id)
-      });
-      if (!isCurrent(id)) return;
-      const known = new Set(foods.map((food) => food.id));
-      for (const companion of companions) {
-        if (known.has(companion.id)) continue;
-        const entry = byId.get(companion.id);
-        if (!entry) continue;
-        foods.push({ id: entry.id, label: entry.name, confidence: companion.prob, grams: companion.grams, source: "local-companion", uncertain: companion.prob < .25 });
-        known.add(companion.id);
-      }
-    }
+    // Le MVP identifie uniquement le plat principal. Les accompagnements
+    // et ingrédients sont ajoutés explicitement par l'utilisateur dans l'interface.
     foods = foods.map((candidate) => {
       const entry = byId.get(candidate.id);
       const nutrition = nutrientsForDetectedFood(entry, models.nutritionDb);
