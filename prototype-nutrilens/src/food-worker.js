@@ -63,7 +63,7 @@ self.onmessage = async ({ data }) => {
           const prediction = await recognize(region);
           return { top: prediction.foods.map((food) => ({ id: food.id, prob: food.confidence })) };
         },
-        foodById: (id) => byId.get(id) || null
+        foodById: (id) => { const food = models.nutritionDb.foods[id]; return food ? { ...food, grams: food.prior?.serve || 100 } : null; }
       });
       const known = new Set(foods.map((food) => food.id));
       for (const companion of companions) {
