@@ -61,7 +61,7 @@ npm run build
 npm run dev
 ```
 
-`npm run assets:fetch` requiert une connexion internet lors du téléchargement initial. Les modèles sont ensuite servis localement par l'application ; les photos ne sont jamais téléversées. La génération des embeddings nécessite l'encodeur texte int8, le tokenizer et sa configuration téléchargés par assets:fetch:prep ; elle s'exécute localement avec onnxruntime-node et @huggingface/transformers. Le script utilise la même variante quantifiée que le téléchargement afin de réduire le volume initial de préparation ; la qualité des embeddings devra être comparée sur les photos de test. Les tests de CI valident le code et la compilation, pas les téléchargements, la génération des données ni l'inférence réelle. Le build en conditions réelles, les temps de calcul et la compatibilité Safari/iPhone restent à vérifier.
+`npm run assets:fetch` requiert une connexion internet lors du téléchargement initial. Les modèles sont ensuite servis localement par l'application ; les photos ne sont jamais téléversées. La génération des embeddings nécessite l'encodeur texte int8, le tokenizer et sa configuration téléchargés par assets:fetch:prep ; elle s'exécute localement avec onnxruntime-node et @huggingface/transformers. Le script utilise la même variante quantifiée que le téléchargement afin de réduire le volume initial de préparation ; la qualité des embeddings devra être comparée sur les photos de test. Le workflow CI télécharge désormais les deux graphes ONNX de vision et exécute une inférence synthétique réelle avec ONNX Runtime Node, en plus des tests unitaires et du build. Il ne génère pas la base nutritionnelle ni les embeddings texte : ces étapes restent à effectuer localement avec les commandes ci-dessus. La précision sur une vraie photo, le build avec l'ensemble des données, les temps de calcul et la compatibilité Safari/iPhone restent à vérifier.
 
 ## Limites connues
 
@@ -79,11 +79,10 @@ La photo est traitée par `createImageBitmap`, `OffscreenCanvas` et les sessions
 
 ## Test d'intégration ONNX réel
 
-Le workflow GitHub Actions propose un contrôle supplémentaire déclenché manuellement :
-1. Ouvrir **Actions → NutriLens prototype checks → Run workflow** sur la branche `ia/nutrilens-prototype`.
-2. Le job télécharge les poids Swin Food-101 INT8 et MobileCLIP-S2 vision INT8 dans `public/models/`.
-3. Il exécute `npm run models:smoke`, qui ouvre réellement les deux graphes avec ONNX Runtime Node et lance une inférence sur un tenseur RGB synthétique.
-4. Le test vérifie la création des sessions, les signatures d'entrée, la présence de sorties finies et la taille de la sortie Swin (101 classes).
+Le workflow GitHub Actions s'exécute automatiquement à chaque push sur `ia/nutrilens-prototype` (et peut aussi être lancé manuellement lorsque le workflow est disponible dans l'interface GitHub).
+1. Le job télécharge les poids Swin Food-101 INT8 et MobileCLIP-S2 vision INT8 dans `public/models/`, avec mise en cache des fichiers.
+2. Il exécute `npm run models:smoke`, qui ouvre réellement les deux graphes avec ONNX Runtime Node et lance une inférence sur un tenseur RGB synthétique.
+3. Le test vérifie la création des sessions, les signatures d'entrée, la présence de sorties finies et la taille de la sortie Swin (101 classes).
 
 En local, après `npm install` et `npm run assets:fetch`, lancer `npm run models:smoke`.
 
