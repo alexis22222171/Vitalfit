@@ -10,6 +10,7 @@ import { createFoodInference } from "./model-inference.js";
 import { findAutomaticCompanions } from "./companions.js";
 import { nutrientsForDetectedFood } from "./nutrition-db.js";
 import { validateImageBlob, validateImageDimensions } from "./image-validation.js";
+import { isReliableFoodPrediction } from "./prediction-filter.js";
 
 const ANALYSIS_SIDE = 1280;
 let modelLoadPromise = null;
@@ -66,15 +67,15 @@ self.onmessage = async ({ data }) => {
     postIfCurrent(id, { type: "status", stage: "inference", message: "Reconnaissance locale en cours…" });
     const result = await recognize(prepared);
     if (!isCurrent(id)) return;
-    let foods = result.isFood && !result.uncertain && result.foods[0] ? [result.foods[0]] : [];
+    let foods = isReliableFoodPrediction(result) ? [result.foods[0]] : [];
     const byId = new Map(models.vocabulary.map((entry) => [entry.id, entry]));
-    if (result.isFood && !result.uncertain && foods[0]) {
+    if (isReliableFoodPrediction(result) && foods[0]) {
       const companions = await findAutomaticCompanions({
         image: prepared,
         mainId: foods[0].id,
         classify: async (region) => {
           const prediction = await recognize(region);
-          return { top: prediction.isFood && !prediction.uncertain ? prediction.foods.map((food) => ({ id: food.id, prob: food.confidence })) : [] };
+          return { top: isReliableFoodPrediction(prediction) ? prediction.foods.map((food) => ({ id: food.id, prob: food.confidence })) : [] };
         },
         foodById: (id) => { const food = models.nutritionDb.foods[id]; return food ? { ...food, grams: food.prior?.serve || 100 } : null; },
         shouldCancel: () => !isCurrent(id)
