@@ -66,9 +66,9 @@ self.onmessage = async ({ data }) => {
     postIfCurrent(id, { type: "status", stage: "inference", message: "Reconnaissance locale en cours…" });
     const result = await recognize(prepared);
     if (!isCurrent(id)) return;
-    let foods = result.isFood && result.foods[0] ? [result.foods[0]] : [];
+    let foods = result.isFood && !result.uncertain && result.foods[0] ? [result.foods[0]] : [];
     const byId = new Map(models.vocabulary.map((entry) => [entry.id, entry]));
-    if (result.isFood && foods[0]) {
+    if (result.isFood && !result.uncertain && foods[0]) {
       const companions = await findAutomaticCompanions({
         image: prepared,
         mainId: foods[0].id,
