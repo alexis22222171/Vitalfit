@@ -74,7 +74,7 @@ self.onmessage = async ({ data }) => {
         mainId: foods[0].id,
         classify: async (region) => {
           const prediction = await recognize(region);
-          return { top: prediction.foods.map((food) => ({ id: food.id, prob: food.confidence })) };
+          return { top: prediction.isFood ? prediction.foods.map((food) => ({ id: food.id, prob: food.confidence })) : [] };
         },
         foodById: (id) => { const food = models.nutritionDb.foods[id]; return food ? { ...food, grams: food.prior?.serve || 100 } : null; },
         shouldCancel: () => !isCurrent(id)
