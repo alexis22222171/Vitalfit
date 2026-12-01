@@ -6,7 +6,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const files = [
   ["public/models/swin-food101/config.json", "https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX/resolve/main/config.json"],
   ["public/models/swin-food101/onnx/model_int8.onnx", "https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX/resolve/main/onnx/model_int8.onnx"],
-  ["public/models/mobileclip-s2/onnx/vision_model_fp16.onnx", "https://huggingface.co/Xenova/mobileclip_s2/resolve/main/onnx/vision_model_fp16.onnx"]
+  ["public/models/mobileclip-s2/onnx/vision_model_int8.onnx", "https://huggingface.co/Xenova/mobileclip_s2/resolve/main/onnx/vision_model_int8.onnx"]
 ];
 
 async function download(path, url) {
