@@ -1,7 +1,8 @@
 /**
- * Worker d'analyse : photo et pixels restent sur l'appareil.
- * Le chargement ONNX est local ; la prédiction sera branchée après validation
- * des poids et des prétraitements propres à chaque modèle.
+ * Worker d'analyse locale : photo et pixels restent sur l'appareil.
+ * Charge les sessions ONNX, exécute la reconnaissance et recherche
+ * automatiquement les accompagnements configurés.
+ * Les ressources de modèles doivent être installées avant une analyse réelle.
  */
 import { ort } from "./ort-runtime.js";
 import { loadNutriLensModels } from "./model-loader.js";
