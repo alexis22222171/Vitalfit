@@ -53,7 +53,7 @@ self.onmessage = async ({ data }) => {
     const recognize = await recognizePromise;
     self.postMessage({ id, type: "status", stage: "inference", message: "Reconnaissance locale en cours…" });
     const result = await recognize(prepared);
-    let foods = result.foods[0] ? [result.foods[0]] : [];
+    let foods = result.isFood && result.foods[0] ? [result.foods[0]] : [];
     const byId = new Map(models.vocabulary.map((entry) => [entry.id, entry]));
     if (result.isFood && foods[0]) {
       const companions = await findAutomaticCompanions({
