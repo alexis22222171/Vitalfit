@@ -2,9 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REQUIRED_MODEL_ASSETS, validateAssetInventory, validateEmbeddingMetadata } from './model-assets.js';
 
-test('inventory reports missing files and readiness', () => {
+test('runtime model assets are stored under public and inventory detects missing files', () => {
+  assert.ok(REQUIRED_MODEL_ASSETS.includes('public/models/swin-food101/config.json'));
+  assert.ok(REQUIRED_MODEL_ASSETS.includes('public/models/swin-food101/onnx/model_int8.onnx'));
+  assert.ok(REQUIRED_MODEL_ASSETS.includes('public/models/mobileclip-s2/onnx/vision_model_fp16.onnx'));
+  assert.ok(REQUIRED_MODEL_ASSETS.includes('public/data/nutrition-db.json'));
+  assert.ok(REQUIRED_MODEL_ASSETS.every((path) => path.startsWith('public/')));
   assert.equal(validateAssetInventory(REQUIRED_MODEL_ASSETS).ready, true);
-  assert.ok(REQUIRED_MODEL_ASSETS.includes('data/nutrition-db.json'));
   const partial = validateAssetInventory(REQUIRED_MODEL_ASSETS.slice(0, 3));
   assert.equal(partial.ready, false);
   assert.equal(partial.missing.length, 4);
@@ -26,7 +30,6 @@ test('Swin config must contain 101 consecutively indexed labels', () => {
   delete config.id2label['10'];
   assert.equal(validateSwinConfig(config).valid,false);
 });
-
 
 test('vocabulary requires unique ids and complete entries', () => {
   const valid = [{ id: 'salmon', name: 'Salmon', f101: 0, nonFood: false }, { id: 'not-food', name: 'Not food', f101: null, nonFood: true }];
