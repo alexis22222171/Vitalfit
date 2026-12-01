@@ -13,6 +13,9 @@ import { validateImageBlob, validateImageDimensions } from "./image-validation.j
 const ANALYSIS_SIDE = 1280;
 let modelLoadPromise = null;
 let recognizePromise = null;
+let latestRequestId = 0;
+const isCurrent = (id) => id === latestRequestId;
+const postIfCurrent = (id, message) => { if (isCurrent(id)) self.postMessage({ id, ...message }); };
 
 async function prepareImage(blob) {
   const blobCheck = validateImageBlob(blob);
@@ -45,18 +48,23 @@ function loadModelsOnce() {
 }
 
 self.onmessage = async ({ data }) => {
+  if (data?.type === "cancel") { latestRequestId = data.id; return; }
   if (data?.type !== "analyze" || !data.image) return;
   const id = data.id;
+  latestRequestId = id;
   try {
-    self.postMessage({ id, type: "status", stage: "preparing", message: "Préparation locale de l'image…" });
+    postIfCurrent(id, { type: "status", stage: "preparing", message: "Préparation locale de l'image…" });
     const prepared = await prepareImage(data.image);
-    self.postMessage({ id, type: "prepared", width: prepared.width, height: prepared.height, pixelCount: prepared.width * prepared.height, channels: 4, format: "RGBA" });
-    self.postMessage({ id, type: "status", stage: "loading", message: "Vérification et chargement des modèles locaux…" });
+    if (!isCurrent(id)) return;
+    postIfCurrent(id, { type: "prepared", width: prepared.width, height: prepared.height, pixelCount: prepared.width * prepared.height, channels: 4, format: "RGBA" });
+    postIfCurrent(id, { type: "status", stage: "loading", message: "Vérification et chargement des modèles locaux…" });
     const models = await loadModelsOnce();
+    if (!isCurrent(id)) return;
     if (!recognizePromise) recognizePromise = Promise.resolve(createFoodInference(ort, models));
     const recognize = await recognizePromise;
-    self.postMessage({ id, type: "status", stage: "inference", message: "Reconnaissance locale en cours…" });
+    postIfCurrent(id, { type: "status", stage: "inference", message: "Reconnaissance locale en cours…" });
     const result = await recognize(prepared);
+    if (!isCurrent(id)) return;
     let foods = result.isFood && result.foods[0] ? [result.foods[0]] : [];
     const byId = new Map(models.vocabulary.map((entry) => [entry.id, entry]));
     if (result.isFood && foods[0]) {
@@ -67,8 +75,10 @@ self.onmessage = async ({ data }) => {
           const prediction = await recognize(region);
           return { top: prediction.foods.map((food) => ({ id: food.id, prob: food.confidence })) };
         },
-        foodById: (id) => { const food = models.nutritionDb.foods[id]; return food ? { ...food, grams: food.prior?.serve || 100 } : null; }
+        foodById: (id) => { const food = models.nutritionDb.foods[id]; return food ? { ...food, grams: food.prior?.serve || 100 } : null; },
+        shouldCancel: () => !isCurrent(id)
       });
+      if (!isCurrent(id)) return;
       const known = new Set(foods.map((food) => food.id));
       for (const companion of companions) {
         if (known.has(companion.id)) continue;
@@ -83,9 +93,9 @@ self.onmessage = async ({ data }) => {
       const nutrition = nutrientsForDetectedFood(entry, models.nutritionDb);
       return nutrition ? { ...candidate, grams: nutrition.grams, per100g: nutrition.per100g, nutritionAvailable: true } : { ...candidate, nutritionAvailable: false };
     });
-    self.postMessage({ id, type: "candidates", foods, isFood: result.isFood, uncertain: result.uncertain, nonFoodMass: result.nonFoodMass, imageWidth: prepared.width, imageHeight: prepared.height });
+    postIfCurrent(id, { type: "candidates", foods, isFood: result.isFood, uncertain: result.uncertain, nonFoodMass: result.nonFoodMass, imageWidth: prepared.width, imageHeight: prepared.height });
   } catch (err) {
     const message = err?.message || "Erreur de préparation ou de chargement local.";
-    self.postMessage({ id, type: "model-unavailable", message: "Analyse locale indisponible : " + message + " Aucune photo n'a été transmise.", modelReady: false });
+    postIfCurrent(id, { type: "model-unavailable", message: "Analyse locale indisponible : " + message + " Aucune photo n'a été transmise.", modelReady: false });
   }
 };
