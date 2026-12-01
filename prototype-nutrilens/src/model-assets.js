@@ -1,7 +1,7 @@
 export const REQUIRED_MODEL_ASSETS = [
   'public/models/swin-food101/config.json',
   'public/models/swin-food101/onnx/model_int8.onnx',
-  'public/models/mobileclip-s2/onnx/vision_model_fp16.onnx',
+  'public/models/mobileclip-s2/onnx/vision_model_int8.onnx',
   'public/data/vocabulary.json',
   'public/data/label-embeddings.json',
   'public/data/label-embeddings.bin',
