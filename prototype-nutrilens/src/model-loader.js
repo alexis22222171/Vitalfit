@@ -1,4 +1,5 @@
 import { validateEmbeddingMetadata, validateSwinConfig } from "./model-assets.js";
+import { validateNutritionDatabase } from "./nutrition-db.js";
 
 async function fetchJson(url) {
   const response = await fetch(url, { cache: "no-store" });
@@ -18,16 +19,19 @@ async function fetchBinary(url) {
 export async function loadNutriLensModels(ort, baseUrl) {
   const root = new URL(baseUrl, self.location.origin);
   const local = (path) => new URL(path, root).href;
-  const [config, vocabulary, embeddingMeta, embeddingBytes] = await Promise.all([
+  const [config, vocabulary, embeddingMeta, embeddingBytes, nutritionDb] = await Promise.all([
     fetchJson(local("models/swin-food101/config.json")),
     fetchJson(local("data/vocabulary.json")),
     fetchJson(local("data/label-embeddings.json")),
-    fetchBinary(local("data/label-embeddings.bin"))
+    fetchBinary(local("data/label-embeddings.bin")),
+    fetchJson(local("data/nutrition-db.json"))
   ]);
   const swinCheck = validateSwinConfig(config);
   if (!swinCheck.valid) throw new Error("Configuration Swin invalide : " + swinCheck.reason);
   const embeddingCheck = validateEmbeddingMetadata(vocabulary, embeddingMeta, embeddingBytes.byteLength);
   if (!embeddingCheck.valid) throw new Error("Embeddings MobileCLIP invalides : " + embeddingCheck.reason);
+  const nutritionCheck = validateNutritionDatabase(nutritionDb);
+  if (!nutritionCheck.valid) throw new Error("Base nutritionnelle invalide : " + nutritionCheck.reason);
   const [swinBytes, clipBytes] = await Promise.all([
     fetchBinary(local("models/swin-food101/onnx/model_int8.onnx")),
     fetchBinary(local("models/mobileclip-s2/onnx/vision_model_fp16.onnx"))
@@ -37,5 +41,5 @@ export async function loadNutriLensModels(ort, baseUrl) {
     ort.InferenceSession.create(swinBytes, options),
     ort.InferenceSession.create(clipBytes, options)
   ]);
-  return { swinSession, clipSession, labels: swinCheck.labels, vocabulary, embeddingMeta, embeddingBytes };
+  return { swinSession, clipSession, labels: swinCheck.labels, vocabulary, embeddingMeta, embeddingBytes, nutritionDb };
 }
