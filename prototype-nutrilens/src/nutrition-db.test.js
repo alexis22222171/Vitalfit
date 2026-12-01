@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateNutritionDatabase, nutrientsForDetectedFood } from "./nutrition-db.js";
+import { validateNutritionDatabase, nutrientsForDetectedFood, validateNutritionCoverage } from "./nutrition-db.js";
 
 const db={nutrients:{kcal:{},protein:{},carbs:{},fat:{},fiber:{}},foods:{
  "grilled-salmon":{name:"Grilled salmon",per100g:{kcal:206,protein:22,carbs:0,fat:12,fiber:0},prior:{serve:170}}
@@ -11,3 +11,6 @@ test("maps detected vocabulary id to FNDDS values and serving prior",()=>{const 
 test("returns null when no local food mapping exists",()=>assert.equal(nutrientsForDetectedFood({id:"unknown"},db),null));
 
 test("keeps usable foods when another FNDDS row is incomplete",()=>{const mixed=structuredClone(db);mixed.foods.incomplete={name:"Incomplete",per100g:{kcal:10,protein:1,carbs:1,fat:1}};const check=validateNutritionDatabase(mixed);assert.equal(check.valid,true);assert.deepEqual(check.invalidFoods,["incomplete"]);});
+
+test("nutrition coverage reports unmatched detectable foods without hiding them",()=>{const vocab=[{id:"grilled-salmon",nonFood:false},{id:"unknown-food",nonFood:false},{id:"not-food",nonFood:true}];const check=validateNutritionCoverage(vocab,db);assert.equal(check.valid,true);assert.equal(check.matched,1);assert.deepEqual(check.missing,["unknown-food"]);});
+test("nutrition coverage rejects a vocabulary with no usable nutrition rows",()=>{const check=validateNutritionCoverage([{id:"missing",nonFood:false}],db);assert.equal(check.valid,false);});
