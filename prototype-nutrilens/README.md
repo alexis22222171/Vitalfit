@@ -34,7 +34,7 @@ Le chargeur attend sept ressources statiques sous `public/` :
 - `data/label-embeddings.bin`
 - `data/nutrition-db.json`
 
-Les poids ONNX et les données générées ne sont pas inclus dans le dépôt. Le modèle CLIP vision fp16 est conservé conformément au choix amont ; le remplacer par une version quantifiée nécessiterait de refaire les mesures de similarité. La licence du code amont et celle de chaque poids doivent être vérifiées séparément avant redistribution.
+Les poids ONNX et les données générées ne sont pas inclus dans le dépôt. `npm run assets:fetch` télécharge les trois premiers fichiers (configuration Swin, poids Swin int8 et poids MobileCLIP vision fp16) depuis les dépôts Hugging Face publics. Le téléchargement est repris si un fichier existe déjà et les fichiers incomplets sont supprimés. Cette commande **ne prépare pas** le vocabulaire, les embeddings ni la base FNDDS : le contrôle `assets:check` restera donc en échec tant que ces quatre ressources ne seront pas générées. Le modèle CLIP vision fp16 est conservé conformément au choix amont ; le remplacer par une version quantifiée nécessiterait de refaire les mesures de similarité. La licence du code amont et celle de chaque poids doivent être vérifiées séparément avant redistribution.
 
 La base nutritionnelle dérivée de USDA FNDDS doit contenir les cinq champs nécessaires aux calculs : kcal, protéines, glucides, lipides et fibres. Le contrôle de couverture distingue les aliments du vocabulaire qui n'ont pas de fiche nutritionnelle exploitable.
 
@@ -50,7 +50,7 @@ npm run build
 npm run dev
 ```
 
-Les commandes ci-dessus sont les étapes prévues. Elles n'ont pas encore été exécutées dans cet environnement ; le build, les tests en conditions réelles, les temps de calcul et la compatibilité Safari/iPhone restent donc à vérifier.
+`npm run assets:fetch` requiert une connexion internet lors du téléchargement initial. Les modèles sont ensuite servis localement par l'application ; les photos ne sont jamais téléversées. Les commandes de test et de build doivent encore être exécutées dans un environnement Node avec les dépendances installées ; le build, les tests en conditions réelles, les temps de calcul et la compatibilité Safari/iPhone restent à vérifier.
 
 ## Limites connues
 
