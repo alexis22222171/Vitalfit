@@ -16,3 +16,12 @@ test('embedding metadata validates count, dimensions and binary length', () => {
   assert.equal(validateEmbeddingMetadata(vocab, { count: 2, dim: 3 }, 12).valid, false);
   assert.equal(validateEmbeddingMetadata([], { count: 0, dim: 3 }, 0).valid, false);
 });
+
+import { validateSwinConfig } from './model-assets.js';
+
+test('Swin config must contain 101 consecutively indexed labels', () => {
+  const config = { id2label: Object.fromEntries(Array.from({length:101},(_,i)=>[String(i), 'label-'+i])) };
+  assert.equal(validateSwinConfig(config).valid,true);
+  delete config.id2label['10'];
+  assert.equal(validateSwinConfig(config).valid,false);
+});
