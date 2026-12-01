@@ -76,7 +76,7 @@ for (const item of vocabJson) {
   if (!Number.isFinite(norm) || norm === 0) throw new Error("Moyenne d'embeddings invalide pour " + item.id);
   for (let j = 0; j < dim; j++) avg[j] /= norm;
   rows.push(avg);
-  process.stdout.write("\\r" + rows.length + "/" + vocabJson.length + " " + item.id.padEnd(30));
+  process.stdout.write("\r" + rows.length + "/" + vocabJson.length + " " + item.id.padEnd(30));
 }
 console.log();
 
