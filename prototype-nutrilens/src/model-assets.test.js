@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { REQUIRED_MODEL_ASSETS, validateAssetInventory, validateEmbeddingMetadata } from './model-assets.js';
+
+test('inventory reports missing files and readiness', () => {
+  assert.equal(validateAssetInventory(REQUIRED_MODEL_ASSETS).ready, true);
+  const partial = validateAssetInventory(REQUIRED_MODEL_ASSETS.slice(0, 3));
+  assert.equal(partial.ready, false);
+  assert.equal(partial.missing.length, 3);
+});
+
+test('embedding metadata validates count, dimensions and binary length', () => {
+  const vocab = [{ id: 'a' }, { id: 'b' }];
+  assert.deepEqual(validateEmbeddingMetadata(vocab, { count: 2, dim: 3 }, 24), { valid: true, reason: null });
+  assert.equal(validateEmbeddingMetadata(vocab, { count: 3, dim: 3 }, 36).valid, false);
+  assert.equal(validateEmbeddingMetadata(vocab, { count: 2, dim: 3 }, 12).valid, false);
+  assert.equal(validateEmbeddingMetadata([], { count: 0, dim: 3 }, 0).valid, false);
+});
