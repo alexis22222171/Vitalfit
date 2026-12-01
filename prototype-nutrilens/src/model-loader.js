@@ -1,0 +1,41 @@
+import { validateEmbeddingMetadata, validateSwinConfig } from "./model-assets.js";
+
+async function fetchJson(url) {
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) throw new Error("Ressource locale introuvable : " + url);
+  return response.json();
+}
+async function fetchBinary(url) {
+  const response = await fetch(url, { cache: "no-store" });
+  if (!response.ok) throw new Error("Ressource locale introuvable : " + url);
+  return response.arrayBuffer();
+}
+
+/**
+ * Charge uniquement des ressources servies par la même origine.
+ * Les sessions sont créées dans le worker ; aucune image n'est envoyée ailleurs.
+ */
+export async function loadNutriLensModels(ort, baseUrl) {
+  const root = new URL(baseUrl, self.location.origin);
+  const local = (path) => new URL(path, root).href;
+  const [config, vocabulary, embeddingMeta, embeddingBytes] = await Promise.all([
+    fetchJson(local("models/swin-food101/config.json")),
+    fetchJson(local("data/vocabulary.json")),
+    fetchJson(local("data/label-embeddings.json")),
+    fetchBinary(local("data/label-embeddings.bin"))
+  ]);
+  const swinCheck = validateSwinConfig(config);
+  if (!swinCheck.valid) throw new Error("Configuration Swin invalide : " + swinCheck.reason);
+  const embeddingCheck = validateEmbeddingMetadata(vocabulary, embeddingMeta, embeddingBytes.byteLength);
+  if (!embeddingCheck.valid) throw new Error("Embeddings MobileCLIP invalides : " + embeddingCheck.reason);
+  const [swinBytes, clipBytes] = await Promise.all([
+    fetchBinary(local("models/swin-food101/onnx/model_int8.onnx")),
+    fetchBinary(local("models/mobileclip-s2/onnx/vision_model_fp16.onnx"))
+  ]);
+  const options = { executionProviders: ["wasm"] };
+  const [swinSession, clipSession] = await Promise.all([
+    ort.InferenceSession.create(swinBytes, options),
+    ort.InferenceSession.create(clipBytes, options)
+  ]);
+  return { swinSession, clipSession, labels: swinCheck.labels, vocabulary, embeddingMeta, embeddingBytes };
+}
