@@ -4,7 +4,8 @@ export const REQUIRED_MODEL_ASSETS = [
   'models/mobileclip-s2/onnx/vision_model_fp16.onnx',
   'data/vocabulary.json',
   'data/label-embeddings.json',
-  'data/label-embeddings.bin'
+  'data/label-embeddings.bin',
+  'data/nutrition-db.json'
 ];
 
 export function validateAssetInventory(presentPaths) {
