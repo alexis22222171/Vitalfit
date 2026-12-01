@@ -1,5 +1,6 @@
 import { normalizeFoodResult } from "./inference-contract.js";
 import { searchLocalFoods } from "./food-search.js";
+import { createManualFoodEntry } from "./manual-food.js";
 import { sumNutrients } from "./nutrition.js";
 import { validateImageBlob } from "./image-validation.js";
 const status=document.querySelector("#status"), photo=document.querySelector("#photo"), preview=document.querySelector("#preview"), analyze=document.querySelector("#analyze"), foodsHost=document.querySelector("#foods"), totalsHost=document.querySelector("#totals"), foodSearch=document.querySelector("#food-search"), foodOptions=document.querySelector("#food-options"), addFood=document.querySelector("#add-food"), foodGrams=document.querySelector("#food-grams"), foodMatchCount=document.querySelector("#food-match-count");
@@ -35,11 +36,13 @@ foodOptions.addEventListener("change",()=>{const f=localFoods.find(x=>x.id===foo
 addFood.addEventListener("click",()=>{
  const match=localFoods.find(f=>f.id===foodOptions.value);
  if(!match){status.textContent="Sélectionne un aliment dans les résultats.";return;}
- if(foods.some(f=>f.id===match.id)){status.textContent="Cet aliment est déjà présent dans la liste.";return;}
- const grams=Math.max(1,Math.min(2000,Number(foodGrams.value)||match.grams));
- const p=match.per100g;
- foods.push({id:match.id,name:match.name,grams,kcal:p.kcal,protein:p.protein,carbs:p.carbs,fat:p.fat,fiber:p.fiber,confidence:null,uncertain:false});
- render();status.textContent=match.name+" ajouté à "+grams+" g. Les totaux ont été recalculés.";
+ const result=createManualFoodEntry(foods,match,foodGrams.value);
+ if(!result.ok){
+  status.textContent=result.reason==="duplicate"?"Cet aliment est déjà présent dans la liste.":"Quantité ou fiche nutritionnelle invalide : vérifie la sélection et les grammes.";
+  return;
+ }
+ foods.push(result.food);
+ render();status.textContent=match.name+" ajouté à "+result.food.grams+" g. Les totaux ont été recalculés.";
 });
 worker.onmessage=({data})=>{if(data?.id!==requestId)return;if(data.type==="status"){status.textContent=data.message;return;}if(data.type==="prepared"){status.textContent="Prétraitement local terminé ("+data.width+" × "+data.height+" px).";return;}analyze.disabled=false;if(data.type==="model-unavailable"){foods.splice(0,foods.length);render();status.textContent=data.message;return;}if(data.type==="candidates"){const candidates=(data.foods||[]).filter(f=>f.nutritionAvailable&&f.per100g);if(candidates.length){foods.splice(0,foods.length,...candidates.map(f=>({id:f.id,name:f.label,grams:f.grams||100,kcal:f.per100g.kcal,protein:f.per100g.protein,carbs:f.per100g.carbs,fat:f.per100g.fat,fiber:f.per100g.fiber,confidence:f.confidence,uncertain:f.uncertain})));render();status.textContent="Aliments reconnus localement. Les grammes sont des portions types, pas une pesée de la photo. Vérifie et corrige avant validation.";}else{foods.splice(0,foods.length);render();const names=(data.foods||[]).map(f=>f.label+" ("+Math.round(f.confidence*100)+" %)");status.textContent=data.isFood?"Candidats détectés, mais aucune fiche nutritionnelle locale correspondante. "+names.join(" · "):"Photo probablement non alimentaire ou reconnaissance incertaine. "+names.join(" · ");}return;}if(data.type==="error"){foods.splice(0,foods.length);render();status.textContent=data.error;return;}if(data.type==="results"){const valid=(data.foods||[]).map(normalizeFoodResult).filter(Boolean);if(valid.length){foods.splice(0,foods.length,...valid.map(x=>({name:x.label,grams:x.grams,kcal:x.kcal,protein:x.protein,carbs:x.carbs,fat:x.fat,fiber:x.fiber})));render();status.textContent="Résultats affichés : vérifie les aliments et quantités."; }else status.textContent="Aucun résultat nutritionnel valide.";}};worker.onerror=()=>{analyze.disabled=false;foods.splice(0,foods.length);render();status.textContent="Erreur du worker IA local.";};
 photo.addEventListener("change",()=>{requestId++;worker.postMessage({id:requestId,type:"cancel"});analyze.disabled=false;foods.splice(0,foods.length);render();selectedFile=photo.files?.[0]||null;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}preview.removeAttribute("src");preview.hidden=true;analyze.disabled=false;if(!selectedFile){status.textContent="En attente d'une photo.";return;}const check=validateImageBlob(selectedFile);if(!check.valid){selectedFile=null;photo.value="";status.textContent=check.reason;return;}previewUrl=URL.createObjectURL(selectedFile);preview.src=previewUrl;preview.hidden=false;status.textContent="Photo affichée localement — aucune transmission.";});
