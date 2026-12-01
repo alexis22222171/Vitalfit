@@ -78,3 +78,10 @@ Ces fichiers préparent l'environnement, mais le worker d'analyse n'importe pas 
 Le module `src/model-loader.js` vérifie maintenant la configuration Swin, l'alignement du vocabulaire et la taille des embeddings, puis crée les deux sessions ONNX avec le fournisseur WASM. Toutes les ressources sont résolues sur la même origine que l'application. Il ne contacte aucun service d'analyse externe.
 
 Ce module est une brique de chargement, pas encore le pipeline de reconnaissance : le worker ne l'appelle pas encore, les poids ne sont pas présents et le prétraitement spécifique Swin/CLIP ainsi que la fusion des scores restent à raccorder. Les sessions ONNX créées ne suffisent donc pas à produire des aliments détectés.
+
+
+### Worker relié au chargeur ONNX
+
+Le worker importe maintenant ONNX Runtime et le chargeur de modèles. Il prépare l'image, puis tente de charger les deux sessions à partir des ressources locales ; la promesse de chargement est conservée pour éviter de recréer les sessions à chaque photo. En cas d'échec, l'interface reçoit un message explicite et l'analyse reste marquée indisponible.
+
+Important : ce raccordement valide uniquement le chemin de chargement. Même si les deux sessions sont créées, aucune prédiction n'est encore calculée : les entrées Swin/CLIP, leurs prétraitements distincts, l'inférence, la fusion des scores et l'identification des accompagnements automatiques ne sont pas encore raccordés. Le worker ne doit pas présenter de détection tant que ces étapes ne sont pas terminées.
