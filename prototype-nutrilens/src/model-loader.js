@@ -1,4 +1,4 @@
-import { validateEmbeddingMetadata, validateSwinConfig, validateVocabulary } from "./model-assets.js";
+import { MOBILECLIP_VISION_MODEL_RUNTIME_PATH, SWIN_MODEL_RUNTIME_PATH, validateEmbeddingMetadata, validateSwinConfig, validateVocabulary } from "./model-assets.js";
 import { validateNutritionDatabase, validateNutritionCoverage } from "./nutrition-db.js";
 
 async function fetchJson(url) {
@@ -38,8 +38,8 @@ export async function loadNutriLensModels(ort, baseUrl) {
   const coverageCheck = validateNutritionCoverage(vocabulary, nutritionDb);
   if (!coverageCheck.valid) throw new Error("Aucun aliment reconnu ne possède de fiche nutritionnelle : " + coverageCheck.reason);
   const [swinBytes, clipBytes] = await Promise.all([
-    fetchBinary(local("models/swin-food101/onnx/model_int8.onnx")),
-    fetchBinary(local("models/mobileclip-s2/onnx/vision_model_fp16.onnx"))
+    fetchBinary(local(SWIN_MODEL_RUNTIME_PATH)),
+    fetchBinary(local(MOBILECLIP_VISION_MODEL_RUNTIME_PATH))
   ]);
   const options = { executionProviders: ["wasm"] };
   const [swinSession, clipSession] = await Promise.all([
