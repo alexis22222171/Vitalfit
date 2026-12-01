@@ -24,12 +24,28 @@ const session = await ort.InferenceSession.create(join(textDir, "onnx/text_model
 
 async function embedPrompts(prompts) {
   const enc = tokenizer(prompts, { padding: "max_length", truncation: true, max_length: 77 });
-  const ids = enc.input_ids;
-  const input = new ort.Tensor("int64", BigInt64Array.from(ids.data), ids.dims);
-  const output = await session.run({ input_ids: input });
-  const tensor = output.text_embeds;
-  if (!tensor?.dims || tensor.dims.length !== 2 || !tensor.data) throw new Error("Sortie text_embeds MobileCLIP invalide.");
+  // Build feeds from the actual ONNX signature. Some exports require only
+  // input_ids, while others also require attention_mask/token_type_ids.
+  const feeds = {};
+  for (const name of session.inputNames) {
+    const encoded = enc[name];
+    if (!encoded?.data || !encoded?.dims) {
+      throw new Error(`Entrée ONNX "${name}" absente du tokenizer.`);
+    }
+    feeds[name] = new ort.Tensor("int64", BigInt64Array.from(encoded.data), encoded.dims);
+  }
+  const output = await session.run(feeds);
+  const outputName = session.outputNames.includes("text_embeds")
+    ? "text_embeds"
+    : session.outputNames[0];
+  const tensor = output[outputName];
+  if (!tensor?.dims || tensor.dims.length !== 2 || !tensor.data) {
+    throw new Error(`Sortie texte ONNX invalide (${outputName || "aucune"}).`);
+  }
   const [count, dim] = tensor.dims;
+  if (count !== prompts.length || dim < 1) {
+    throw new Error(`Dimensions de sortie inattendues : ${tensor.dims.join("×")} pour ${prompts.length} prompts.`);
+  }
   const rows = [];
   for (let i = 0; i < count; i++) {
     const row = Float32Array.from(tensor.data.subarray(i * dim, (i + 1) * dim));
@@ -60,7 +76,7 @@ for (const item of vocabJson) {
   if (!Number.isFinite(norm) || norm === 0) throw new Error("Moyenne d'embeddings invalide pour " + item.id);
   for (let j = 0; j < dim; j++) avg[j] /= norm;
   rows.push(avg);
-  process.stdout.write("\r" + rows.length + "/" + vocabJson.length + " " + item.id.padEnd(30));
+  process.stdout.write("\\r" + rows.length + "/" + vocabJson.length + " " + item.id.padEnd(30));
 }
 console.log();
 
