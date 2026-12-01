@@ -71,3 +71,10 @@ Aucune inférence réelle n'est encore branchée dans ce prototype. La compatibi
 - `src/ort-runtime.js` centralise les chemins WASM et choisit un seul thread hors contexte cross-origin isolé.
 
 Ces fichiers préparent l'environnement, mais le worker d'analyse n'importe pas encore le runtime et ne charge aucun modèle. Le retour visuel « image préparée » confirme uniquement le décodage orienté, le redimensionnement et l'extraction RGBA locale. Aucun build ou test Safari n'a encore été exécuté.
+
+
+## Chargeur local des modèles (premier jalon)
+
+Le module `src/model-loader.js` vérifie maintenant la configuration Swin, l'alignement du vocabulaire et la taille des embeddings, puis crée les deux sessions ONNX avec le fournisseur WASM. Toutes les ressources sont résolues sur la même origine que l'application. Il ne contacte aucun service d'analyse externe.
+
+Ce module est une brique de chargement, pas encore le pipeline de reconnaissance : le worker ne l'appelle pas encore, les poids ne sont pas présents et le prétraitement spécifique Swin/CLIP ainsi que la fusion des scores restent à raccorder. Les sessions ONNX créées ne suffisent donc pas à produire des aliments détectés.
