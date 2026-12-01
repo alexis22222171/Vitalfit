@@ -9,7 +9,7 @@
 <img id="preview" alt="Aperçu local" hidden>
 <button id="analyze">Analyser la photo localement</button>
 <p id="status" role="status">En attente d'une photo.</p>
-<section class="panel"><h2>Aliments et quantités</h2><p><small>Seuls les aliments reconnus avec une fiche nutritionnelle locale apparaîtront ici. Vérifie les propositions et ajuste les grammes avant toute validation.</small></p><div id="foods"></div></section>
+<section class="panel"><h2>Aliments et quantités</h2><p><small>Seuls les aliments reconnus avec une fiche nutritionnelle locale apparaîtront ici. Vérifie les propositions et ajuste les grammes avant toute validation.</small></p><div id="foods"></div><div class="add-food"><label for="food-search">Ajouter un aliment manquant</label><input id="food-search" list="food-options" placeholder="Rechercher dans la base locale"><datalist id="food-options"></datalist><button id="add-food" type="button">Ajouter à l’analyse</button></div><p><small>Ajout depuis la base nutritionnelle locale, sans nouvelle analyse photo.</small></p></section>
 <section class="panel"><h2>Total nutritionnel</h2><div class="totals" id="totals"></div></section>
 <p><small>La photo reste sur cet appareil : aucune transmission. La reconnaissance ne fonctionne que si les modèles locaux requis sont installés.</small></p>
 </main><script type="module" src="./src/main.js"></script></body></html>
