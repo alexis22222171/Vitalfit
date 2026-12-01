@@ -44,13 +44,18 @@ Depuis ce dossier :
 
 ```sh
 npm install
+npm run assets:fetch
+npm run assets:fetch:prep
+# Décompresser tools/data/fndds.zip dans tools/data/fndds/
+npm run data:build
+npm run data:embeddings
 npm run assets:check
 npm test
 npm run build
 npm run dev
 ```
 
-`npm run assets:fetch` requiert une connexion internet lors du téléchargement initial. Les modèles sont ensuite servis localement par l'application ; les photos ne sont jamais téléversées. Les commandes de test et de build doivent encore être exécutées dans un environnement Node avec les dépendances installées ; le build, les tests en conditions réelles, les temps de calcul et la compatibilité Safari/iPhone restent à vérifier.
+`npm run assets:fetch` requiert une connexion internet lors du téléchargement initial. Les modèles sont ensuite servis localement par l'application ; les photos ne sont jamais téléversées. La génération des embeddings nécessite l'encodeur texte et le tokenizer téléchargés par assets:fetch:prep ; elle s'exécute localement avec onnxruntime-node et @huggingface/transformers. Les commandes de test et de build doivent encore être exécutées dans un environnement Node avec les dépendances installées ; le build, les tests en conditions réelles, les temps de calcul et la compatibilité Safari/iPhone restent à vérifier.
 
 ## Limites connues
 
