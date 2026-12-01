@@ -34,9 +34,12 @@ jobs:
         run: npm test
       - name: Build prototype
         run: npm run build
-      - name: Download real ONNX model files (manual run only)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Restore cached ONNX model files
+        uses: actions/cache@v4
+        with:
+          path: prototype-nutrilens/public/models
+          key: nutrilens-models-${{ hashFiles('prototype-nutrilens/scripts/fetch-model-assets.mjs') }}
+      - name: Download real ONNX model files
         run: npm run assets:fetch
-      - name: Execute both ONNX models with synthetic image tensors (manual run only)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Execute both ONNX models with synthetic image tensors
         run: npm run models:smoke
