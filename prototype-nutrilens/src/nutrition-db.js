@@ -17,7 +17,9 @@ export function nutrientsForDetectedFood(vocabEntry,db){
  if(!food)return null;
  const p=food.per100g;
  if(REQUIRED.some(k=>!Number.isFinite(p?.[k])||p[k]<0))return null;
- return {id:vocabEntry.id,name:food.name,per100g:{kcal:p.kcal,protein:p.protein,carbs:p.carbs,fat:p.fat,fiber:p.fiber},grams:food.prior?.serve||100};
+ const serving = food.prior?.serve;
+ const grams = Number.isFinite(serving) && serving > 0 && serving <= 2000 ? serving : 100;
+ return {id:vocabEntry.id,name:food.name,per100g:{kcal:p.kcal,protein:p.protein,carbs:p.carbs,fat:p.fat,fiber:p.fiber},grams};
 }
 
 /** Vérifie l'alignement entre les aliments détectables et les fiches nutritionnelles. */
