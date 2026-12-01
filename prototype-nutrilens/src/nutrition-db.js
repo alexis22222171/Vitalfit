@@ -19,3 +19,14 @@ export function nutrientsForDetectedFood(vocabEntry,db){
  if(REQUIRED.some(k=>!Number.isFinite(p?.[k])||p[k]<0))return null;
  return {id:vocabEntry.id,name:food.name,per100g:{kcal:p.kcal,protein:p.protein,carbs:p.carbs,fat:p.fat,fiber:p.fiber},grams:food.prior?.serve||100};
 }
+
+/** Vérifie l'alignement entre les aliments détectables et les fiches nutritionnelles. */
+export function validateNutritionCoverage(vocabulary, db) {
+ if (!Array.isArray(vocabulary) || !db?.foods || typeof db.foods !== "object") {
+  return { valid: false, matched: 0, missing: [], reason: "Vocabulaire ou base nutritionnelle indisponible." };
+ }
+ const detectable = vocabulary.filter((entry) => entry && !entry.nonFood);
+ const missing = detectable.filter((entry) => !nutrientsForDetectedFood(entry, db)).map((entry) => entry.id);
+ const matched = detectable.length - missing.length;
+ return { valid: matched > 0, matched, missing, reason: matched ? null : "Aucun aliment détectable ne possède de fiche nutritionnelle complète." };
+}
