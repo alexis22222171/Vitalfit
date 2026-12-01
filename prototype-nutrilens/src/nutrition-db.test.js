@@ -14,3 +14,11 @@ test("keeps usable foods when another FNDDS row is incomplete",()=>{const mixed=
 
 test("nutrition coverage reports unmatched detectable foods without hiding them",()=>{const vocab=[{id:"grilled-salmon",nonFood:false},{id:"unknown-food",nonFood:false},{id:"not-food",nonFood:true}];const check=validateNutritionCoverage(vocab,db);assert.equal(check.valid,true);assert.equal(check.matched,1);assert.deepEqual(check.missing,["unknown-food"]);});
 test("nutrition coverage rejects a vocabulary with no usable nutrition rows",()=>{const check=validateNutritionCoverage([{id:"missing",nonFood:false}],db);assert.equal(check.valid,false);});
+
+test("falls back to a safe serving when the stored portion prior is invalid", () => {
+ for (const serve of [-20, 0, 2501, "150", NaN]) {
+  const altered = structuredClone(db);
+  altered.foods["grilled-salmon"].prior = { serve };
+  assert.equal(nutrientsForDetectedFood({ id: "grilled-salmon" }, altered).grams, 100);
+ }
+});
