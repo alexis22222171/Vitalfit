@@ -17,7 +17,8 @@ async function fetchBinary(url) {
  * Les sessions sont créées dans le worker ; aucune image n'est envoyée ailleurs.
  */
 export async function loadNutriLensModels(ort, baseUrl) {
-  const root = new URL(baseUrl, self.location.origin);
+  const appBase = new URL("../", self.location.href);
+  const root = new URL(baseUrl, appBase);
   const local = (path) => new URL(path, root).href;
   const [config, vocabulary, embeddingMeta, embeddingBytes, nutritionDb] = await Promise.all([
     fetchJson(local("models/swin-food101/config.json")),
