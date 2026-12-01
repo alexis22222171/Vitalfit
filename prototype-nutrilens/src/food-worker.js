@@ -10,13 +10,18 @@ import { findAutomaticCompanions } from "./companions.js";
 import { nutrientsForDetectedFood } from "./nutrition-db.js";
 
 const ANALYSIS_SIDE = 1280;
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const MIN_IMAGE_SIDE = 64;
 let modelLoadPromise = null;
 let recognizePromise = null;
 
 async function prepareImage(blob) {
   if (!(blob instanceof Blob)) throw new Error("Image invalide.");
+  if (!blob.type.startsWith("image/")) throw new Error("Le fichier choisi n'est pas une image.");
+  if (blob.size <= 0 || blob.size > MAX_IMAGE_BYTES) throw new Error("Image trop volumineuse (maximum 20 Mo).");
   const bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
   try {
+    if (bitmap.width < MIN_IMAGE_SIDE || bitmap.height < MIN_IMAGE_SIDE) throw new Error("Image trop petite pour être analysée (64 px minimum).");
     const scale = Math.min(1, ANALYSIS_SIDE / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(1, Math.round(bitmap.width * scale));
     const height = Math.max(1, Math.round(bitmap.height * scale));
