@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { REQUIRED_MODEL_ASSETS, validateAssetInventory, validateEmbeddingMetadata } from './model-assets.js';
+import { MOBILECLIP_VISION_MODEL_RUNTIME_PATH, REQUIRED_MODEL_ASSETS, SWIN_MODEL_RUNTIME_PATH, validateAssetInventory, validateEmbeddingMetadata } from './model-assets.js';
 
 test('runtime model assets are stored under public and MobileCLIP uses int8 weights', () => {
   assert.ok(REQUIRED_MODEL_ASSETS.includes('public/models/swin-food101/config.json'));
+  assert.equal(SWIN_MODEL_RUNTIME_PATH, 'models/swin-food101/onnx/model_int8.onnx');
   assert.ok(REQUIRED_MODEL_ASSETS.includes('public/models/swin-food101/onnx/model_int8.onnx'));
+  assert.equal(MOBILECLIP_VISION_MODEL_RUNTIME_PATH, 'models/mobileclip-s2/onnx/vision_model_int8.onnx');
   assert.ok(REQUIRED_MODEL_ASSETS.includes('public/models/mobileclip-s2/onnx/vision_model_int8.onnx'));
   assert.ok(!REQUIRED_MODEL_ASSETS.some((path) => path.includes('vision_model_fp16')));
   assert.ok(REQUIRED_MODEL_ASSETS.includes('public/data/nutrition-db.json'));
