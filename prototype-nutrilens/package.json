@@ -10,7 +10,8 @@
     "predev": "node scripts/copy-ort-assets.mjs",
     "prebuild": "node scripts/copy-ort-assets.mjs",
     "test": "node --test src/*.test.js",
-    "assets:check": "node scripts/check-model-assets.mjs"
+    "assets:check": "node scripts/check-model-assets.mjs",
+    "assets:fetch": "node scripts/fetch-model-assets.mjs"
   },
   "dependencies": {
     "onnxruntime-web": "1.27.0"
