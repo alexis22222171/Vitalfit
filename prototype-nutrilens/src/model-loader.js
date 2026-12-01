@@ -1,5 +1,5 @@
 import { validateEmbeddingMetadata, validateSwinConfig, validateVocabulary } from "./model-assets.js";
-import { validateNutritionDatabase } from "./nutrition-db.js";
+import { validateNutritionDatabase, validateNutritionCoverage } from "./nutrition-db.js";
 
 async function fetchJson(url) {
   const response = await fetch(url, { cache: "no-store" });
@@ -34,6 +34,8 @@ export async function loadNutriLensModels(ort, baseUrl) {
   if (!embeddingCheck.valid) throw new Error("Embeddings MobileCLIP invalides : " + embeddingCheck.reason);
   const nutritionCheck = validateNutritionDatabase(nutritionDb);
   if (!nutritionCheck.valid) throw new Error("Base nutritionnelle invalide : " + nutritionCheck.reason);
+  const coverageCheck = validateNutritionCoverage(vocabulary, nutritionDb);
+  if (!coverageCheck.valid) throw new Error("Aucun aliment reconnu ne possède de fiche nutritionnelle : " + coverageCheck.reason);
   const [swinBytes, clipBytes] = await Promise.all([
     fetchBinary(local("models/swin-food101/onnx/model_int8.onnx")),
     fetchBinary(local("models/mobileclip-s2/onnx/vision_model_fp16.onnx"))
@@ -43,5 +45,5 @@ export async function loadNutriLensModels(ort, baseUrl) {
     ort.InferenceSession.create(swinBytes, options),
     ort.InferenceSession.create(clipBytes, options)
   ]);
-  return { swinSession, clipSession, labels: swinCheck.labels, vocabulary, embeddingMeta, embeddingBytes, nutritionDb };
+  return { swinSession, clipSession, labels: swinCheck.labels, vocabulary, embeddingMeta, embeddingBytes, nutritionDb, nutritionCoverage: coverageCheck };
 }
