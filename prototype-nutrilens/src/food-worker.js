@@ -6,6 +6,7 @@
 import { ort } from "./ort-runtime.js";
 import { loadNutriLensModels } from "./model-loader.js";
 import { createFoodInference } from "./model-inference.js";
+import { findAutomaticCompanions } from "./companions.js";
 
 const ANALYSIS_SIDE = 1280;
 let modelLoadPromise = null;
@@ -51,7 +52,28 @@ self.onmessage = async ({ data }) => {
     const recognize = await recognizePromise;
     self.postMessage({ id, type: "status", stage: "inference", message: "Reconnaissance locale en cours…" });
     const result = await recognize(prepared);
-    self.postMessage({ id, type: "candidates", foods: result.foods, isFood: result.isFood, uncertain: result.uncertain, nonFoodMass: result.nonFoodMass, imageWidth: prepared.width, imageHeight: prepared.height });
+    let foods = result.foods.slice(0, 5);
+    if (result.isFood && foods[0]) {
+      const byId = new Map(models.vocabulary.map((entry) => [entry.id, entry]));
+      const companions = await findAutomaticCompanions({
+        image: prepared,
+        mainId: foods[0].id,
+        classify: async (region) => {
+          const prediction = await recognize(region);
+          return { top: prediction.foods.map((food) => ({ id: food.id, prob: food.confidence })) };
+        },
+        foodById: (id) => byId.get(id) || null
+      });
+      const known = new Set(foods.map((food) => food.id));
+      for (const companion of companions) {
+        if (known.has(companion.id)) continue;
+        const entry = byId.get(companion.id);
+        if (!entry) continue;
+        foods.push({ id: entry.id, label: entry.name, confidence: companion.prob, grams: companion.grams, source: "local-companion", uncertain: companion.prob < .25 });
+        known.add(companion.id);
+      }
+    }
+    self.postMessage({ id, type: "candidates", foods, isFood: result.isFood, uncertain: result.uncertain, nonFoodMass: result.nonFoodMass, imageWidth: prepared.width, imageHeight: prepared.height });
   } catch (err) {
     const message = err?.message || "Erreur de préparation ou de chargement local.";
     self.postMessage({ id, type: "model-unavailable", message: "Analyse locale indisponible : " + message + " Aucune photo n'a été transmise.", modelReady: false });
