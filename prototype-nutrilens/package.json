@@ -13,12 +13,15 @@
     "assets:check": "node scripts/check-model-assets.mjs",
     "assets:fetch": "node scripts/fetch-model-assets.mjs",
     "assets:fetch:prep": "node scripts/fetch-preparation-assets.mjs",
-    "data:build": "node scripts/build-nutrition-db.mjs"
+    "data:build": "node scripts/build-nutrition-db.mjs",
+    "data:embeddings": "node scripts/build-embeddings.mjs"
   },
   "dependencies": {
     "onnxruntime-web": "1.27.0"
   },
   "devDependencies": {
-    "vite": "^6.0.0"
+    "vite": "^6.0.0",
+    "@huggingface/transformers": "3.7.2",
+    "onnxruntime-node": "1.27.0"
   }
 }
