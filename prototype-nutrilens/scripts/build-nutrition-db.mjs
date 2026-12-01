@@ -11,8 +11,8 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VOCABULARY, priorsFor } from './vocabulary.mjs';
-import { NUTRIENT_MAP, roundPer100g } from './nutrient-map.mjs';
+import { VOCABULARY, priorsFor } from '../tools/vocabulary.mjs';
+import { NUTRIENT_MAP, roundPer100g } from '../tools/nutrient-map.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 mkdirSync(join(root, 'public/data'), { recursive: true });
@@ -225,7 +225,9 @@ for (const entry of VOCABULARY) {
 // already changed. Rebuilt from FNDDS every run, so it is always pristine.
 // No separate correction overlay or paid verification data is read or applied.
 
-// Paid-model verification overlays are intentionally excluded: output is the raw USDA baseline.\n\n// --------------------------- validation gate ---------------------------
+// Paid-model verification overlays are intentionally excluded: output is the raw USDA baseline.
+
+// --------------------------- validation gate ---------------------------
 // The build FAILS if the data is implausible. Five layers:
 //  1. Atwater consistency: kcal ≈ 4·protein + 4·carbs + 9·fat (catches join
 //     errors and unit mix-ups).
