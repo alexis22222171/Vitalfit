@@ -17,20 +17,23 @@ export function edgeWindows(width,height){
  for(let row=0;row<3;row++)for(let col=0;col<3;col++)if(row!==1||col!==1)out.push({x:Math.min(col*w,width-w),y:Math.min(row*h,height-h),w,h});
  return out;
 }
-export async function findAutomaticCompanions({image,mainId,classify,foodById,minProb=.2}){
+export async function findAutomaticCompanions({image,mainId,classify,foodById,minProb=.2,shouldCancel=()=>false}){
  const wanted=(GOES_WITH[mainId]||[]).filter(id=>id!==mainId&&foodById(id));
  if(!wanted.length)return [];
  const best=new Map();
  for(const win of quadrantWindows(image.width,image.height)){
+  if(shouldCancel())return [];
   const {top=[]}=await classify(cropImage(image,win));
+  if(shouldCancel())return [];
   for(const id of wanted){const p=top.find(x=>x.id===id)?.prob??0;best.set(id,Math.max(best.get(id)||0,p));}
  }
  const first=[...best].filter(([,p])=>p>=minProb).map(([id,prob])=>({id,prob,grams:foodById(id).grams||100}));
  const found=new Set(first.map(x=>x.id));
  const remaining=wanted.filter(id=>!found.has(id));
  for(const win of edgeWindows(image.width,image.height)){
-  if(!remaining.length)break;
+  if(shouldCancel()||!remaining.length)break;
   const {top=[]}=await classify(cropImage(image,win));
+  if(shouldCancel())return [];
   for(let i=remaining.length-1;i>=0;i--){const id=remaining[i],p=top.find(x=>x.id===id)?.prob??0;if(p>=.25){first.push({id,prob:p,grams:foodById(id).grams||100});remaining.splice(i,1);}}
  }
  return first.sort((a,b)=>b.prob-a.prob);
