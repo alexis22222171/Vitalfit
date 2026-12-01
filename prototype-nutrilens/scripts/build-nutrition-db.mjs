@@ -19,8 +19,17 @@ mkdirSync(join(root, 'public/data'), { recursive: true });
 mkdirSync(join(root, 'tools/data'), { recursive: true });
 const fnddsDir = (() => {
   const base = join(root, 'tools/data/fndds');
-  const sub = readdirSync(base).find((d) => d.startsWith('FoodData'));
-  return join(base, sub);
+  let entries;
+  try { entries = readdirSync(base, { withFileTypes: true }); }
+  catch { throw new Error('Archive FNDDS absente : exécuter assets:fetch:prep puis décompresser tools/data/fndds.zip dans tools/data/fndds/.'); }
+  const sub = entries.find((d) => d.isDirectory() && d.name.startsWith('FoodData'));
+  if (!sub) throw new Error('Dossier extrait FoodData* introuvable dans tools/data/fndds/. Vérifier le niveau de décompression de FNDDS.');
+  const dir = join(base, sub.name);
+  for (const file of ['food.csv', 'nutrient.csv', 'food_nutrient.csv', 'food_portion.csv']) {
+    try { readFileSync(join(dir, file)); }
+    catch { throw new Error(`Fichier FNDDS manquant : ${file} dans ${dir}`); }
+  }
+  return dir;
 })();
 
 // --------------------------- tiny CSV parser ---------------------------
