@@ -14,7 +14,8 @@
     "assets:fetch": "node scripts/fetch-model-assets.mjs",
     "assets:fetch:prep": "node scripts/fetch-preparation-assets.mjs",
     "data:build": "node scripts/build-nutrition-db.mjs",
-    "data:embeddings": "node scripts/build-embeddings.mjs"
+    "data:embeddings": "node scripts/build-embeddings.mjs",
+    "models:smoke": "node scripts/smoke-test-models.mjs"
   },
   "dependencies": {
     "onnxruntime-web": "1.27.0"
