@@ -75,3 +75,16 @@ npm run dev
 ## Sécurité et séparation de production
 
 La photo est traitée par `createImageBitmap`, `OffscreenCanvas` et les sessions ONNX locales. Les ressources de modèles sont chargées depuis la même origine. Aucun code d'envoi d'image vers une API d'analyse externe n'est prévu. Ne pas fusionner cette branche dans `main` et ne pas remplacer l'IA de production avant validation explicite.
+
+
+## Test d'intégration ONNX réel
+
+Le workflow GitHub Actions propose un contrôle supplémentaire déclenché manuellement :
+1. Ouvrir **Actions → NutriLens prototype checks → Run workflow** sur la branche `ia/nutrilens-prototype`.
+2. Le job télécharge les poids Swin Food-101 INT8 et MobileCLIP-S2 vision INT8 dans `public/models/`.
+3. Il exécute `npm run models:smoke`, qui ouvre réellement les deux graphes avec ONNX Runtime Node et lance une inférence sur un tenseur RGB synthétique.
+4. Le test vérifie la création des sessions, les signatures d'entrée, la présence de sorties finies et la taille de la sortie Swin (101 classes).
+
+En local, après `npm install` et `npm run assets:fetch`, lancer `npm run models:smoke`.
+
+Ce smoke test vérifie la compatibilité des fichiers ONNX et du runtime sur CPU. Il ne valide ni la précision sur une vraie photo, ni le temps de calcul sur téléphone, ni le chargement via ONNX Runtime Web/WASM dans un navigateur. Ces essais restent à effectuer séparément.
