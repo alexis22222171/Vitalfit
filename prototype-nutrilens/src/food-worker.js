@@ -53,7 +53,7 @@ self.onmessage = async ({ data }) => {
     const recognize = await recognizePromise;
     self.postMessage({ id, type: "status", stage: "inference", message: "Reconnaissance locale en cours…" });
     const result = await recognize(prepared);
-    let foods = result.foods.slice(0, 5);
+    let foods = result.foods[0] ? [result.foods[0]] : [];
     const byId = new Map(models.vocabulary.map((entry) => [entry.id, entry]));
     if (result.isFood && foods[0]) {
       const companions = await findAutomaticCompanions({
@@ -77,7 +77,7 @@ self.onmessage = async ({ data }) => {
     foods = foods.map((candidate) => {
       const entry = byId.get(candidate.id);
       const nutrition = nutrientsForDetectedFood(entry, models.nutritionDb);
-      return nutrition ? { ...candidate, grams: candidate.grams || nutrition.grams, per100g: nutrition.per100g, nutritionAvailable: true } : { ...candidate, nutritionAvailable: false };
+      return nutrition ? { ...candidate, grams: nutrition.grams, per100g: nutrition.per100g, nutritionAvailable: true } : { ...candidate, nutritionAvailable: false };
     });
     self.postMessage({ id, type: "candidates", foods, isFood: result.isFood, uncertain: result.uncertain, nonFoodMass: result.nonFoodMass, imageWidth: prepared.width, imageHeight: prepared.height });
   } catch (err) {
