@@ -1,11 +1,11 @@
 export const REQUIRED_MODEL_ASSETS = [
-  'models/swin-food101/config.json',
-  'models/swin-food101/onnx/model_int8.onnx',
-  'models/mobileclip-s2/onnx/vision_model_fp16.onnx',
-  'data/vocabulary.json',
-  'data/label-embeddings.json',
-  'data/label-embeddings.bin',
-  'data/nutrition-db.json'
+  'public/models/swin-food101/config.json',
+  'public/models/swin-food101/onnx/model_int8.onnx',
+  'public/models/mobileclip-s2/onnx/vision_model_fp16.onnx',
+  'public/data/vocabulary.json',
+  'public/data/label-embeddings.json',
+  'public/data/label-embeddings.bin',
+  'public/data/nutrition-db.json'
 ];
 
 export function validateAssetInventory(presentPaths) {
@@ -48,7 +48,6 @@ export function validateSwinConfig(config, expectedCount = 101) {
   }
   return { valid: true, labels: keys.map((key) => labels[key]), reason: null };
 }
-
 
 export function validateVocabulary(vocabulary) {
   if (!Array.isArray(vocabulary) || vocabulary.length === 0) {
