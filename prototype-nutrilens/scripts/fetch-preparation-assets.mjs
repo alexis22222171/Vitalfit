@@ -10,10 +10,11 @@ const files = [
   ["tools/vocabulary.mjs", "https://raw.githubusercontent.com/thejusdutt/nutrilens/main/tools/vocabulary.mjs"],
   ["tools/nutrient-map.mjs", "https://raw.githubusercontent.com/thejusdutt/nutrilens/main/tools/nutrient-map.mjs"],
   ["tools/data/fndds.zip", "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_survey_food_csv_2024-10-31.zip"],
-  ["tools/data/mobileclip-s2/onnx/text_model.onnx", "https://huggingface.co/Xenova/mobileclip_s2/resolve/main/onnx/text_model.onnx"],
+  ["tools/data/mobileclip-s2/onnx/text_model_int8.onnx", "https://huggingface.co/Xenova/mobileclip_s2/resolve/main/onnx/text_model_int8.onnx"],
   ["tools/data/mobileclip-s2/tokenizer.json", "https://huggingface.co/Xenova/mobileclip_s2/resolve/main/tokenizer.json"],
   ["tools/data/mobileclip-s2/tokenizer_config.json", "https://huggingface.co/Xenova/mobileclip_s2/resolve/main/tokenizer_config.json"],
-  ["tools/data/mobileclip-s2/config.json", "https://huggingface.co/Xenova/mobileclip_s2/resolve/main/config.json"]
+  ["tools/data/mobileclip-s2/config.json", "https://huggingface.co/Xenova/mobileclip_s2/resolve/main/config.json"],
+  ["tools/data/mobileclip-s2/preprocessor_config.json", "https://huggingface.co/Xenova/mobileclip_s2/resolve/main/preprocessor_config.json"]
 ];
 
 async function download(path, url) {
