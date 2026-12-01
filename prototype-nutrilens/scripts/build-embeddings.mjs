@@ -20,7 +20,7 @@ const byId = new Map(VOCABULARY.map((entry) => [entry.id, entry]));
 if (!Array.isArray(vocabJson) || vocabJson.length === 0) throw new Error("Vocabulaire généré absent ou vide.");
 
 const tokenizer = await AutoTokenizer.from_pretrained(textDir, { local_files_only: true });
-const session = await ort.InferenceSession.create(join(textDir, "onnx/text_model.onnx"));
+const session = await ort.InferenceSession.create(join(textDir, "onnx/text_model_int8.onnx"));
 
 async function embedPrompts(prompts) {
   const enc = tokenizer(prompts, { padding: "max_length", truncation: true, max_length: 77 });
