@@ -12,3 +12,8 @@ test("rejects missing or malformed candidates",()=>{
  assert.equal(isReliableFoodPrediction({isFood:true,uncertain:false,foods:[{confidence:.9}]}),false);
  assert.equal(isReliableFoodPrediction(null),false);
 });
+
+test("rejects confidence below the inference threshold or outside probability bounds",()=>{
+ assert.equal(isReliableFoodPrediction({isFood:true,uncertain:false,foods:[{id:"rice",confidence:.09}]}),false);
+ assert.equal(isReliableFoodPrediction({isFood:true,uncertain:false,foods:[{id:"rice",confidence:1.01}]}),false);
+});
