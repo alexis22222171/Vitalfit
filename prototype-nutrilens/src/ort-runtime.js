@@ -5,7 +5,8 @@ import * as ort from 'onnxruntime-web';
 // subdirectory (for example GitHub Pages) without hard-coding the domain.
 const basePath = import.meta.env?.BASE_URL || '/';
 const normalizedBase = basePath.endsWith('/') ? basePath : basePath + '/';
-const assetPath = new URL(normalizedBase + 'ort/', self.location.origin).href;
+const appBase = new URL("../", self.location.href);
+const assetPath = new URL(normalizedBase + 'ort/', appBase).href;
 ort.env.wasm.wasmPaths = assetPath;
 // GitHub Pages may not provide cross-origin isolation: fall back to one thread.
 ort.env.wasm.numThreads = self.crossOriginIsolated
