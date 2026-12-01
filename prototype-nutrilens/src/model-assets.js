@@ -1,7 +1,10 @@
+export const SWIN_MODEL_RUNTIME_PATH = 'models/swin-food101/onnx/model_int8.onnx';
+export const MOBILECLIP_VISION_MODEL_RUNTIME_PATH = 'models/mobileclip-s2/onnx/vision_model_int8.onnx';
+
 export const REQUIRED_MODEL_ASSETS = [
   'public/models/swin-food101/config.json',
-  'public/models/swin-food101/onnx/model_int8.onnx',
-  'public/models/mobileclip-s2/onnx/vision_model_int8.onnx',
+  'public/' + SWIN_MODEL_RUNTIME_PATH,
+  'public/' + MOBILECLIP_VISION_MODEL_RUNTIME_PATH,
   'public/data/vocabulary.json',
   'public/data/label-embeddings.json',
   'public/data/label-embeddings.bin',
