@@ -13,6 +13,7 @@ Aucun poids de modèle n'est actuellement inclus dans ce prototype.
 | `data/vocabulary.json` | Vocabulaire canonique | Identifiants, noms, correspondance Food-101 et classes non-alimentaires |
 | `data/label-embeddings.json` | Métadonnées d'embeddings | Dimension, nombre de lignes, échelle CLIP |
 | `data/label-embeddings.bin` | Matrice Float32 normalisée | Une ligne par entrée de `vocabulary.json`, même ordre |
+| `data/nutrition-db.json` | Base nutritionnelle FNDDS | Valeurs par 100 g et portions de référence pour les aliments reconnus |
 
 Les embeddings texte sont pré-calculés pendant la préparation des ressources. Le text encoder et son tokenizer ne sont pas nécessaires dans le navigateur.
 
@@ -22,12 +23,12 @@ SlimSAM (encodeur et décodeur ONNX) et les ressources du moteur de portions ne 
 
 ## Contrôles bloquants avant chargement
 
-1. Vérifier la présence de chaque fichier requis.
+1. Vérifier la présence de chaque fichier requis, y compris la base nutritionnelle FNDDS.
 2. Vérifier que `label-embeddings.bin` contient exactement `count × dim` valeurs Float32.
 3. Vérifier que `count` correspond au nombre d'entrées du vocabulaire.
 4. Vérifier que l'ordre du vocabulaire est identique à l'ordre de génération des embeddings.
 5. Vérifier que les 101 étiquettes Swin sont indexées dans l'ordre numérique de `id2label`.
-6. Vérifier les licences et attributions propres à chaque poids avant toute redistribution.
+6. Vérifier que la base nutritionnelle contient des fiches exploitables avec les cinq nutriments requis (kcal, protéines, glucides, lipides, fibres).\n7. Vérifier les licences et attributions propres à chaque poids avant toute redistribution.
 
 ## Licences
 
