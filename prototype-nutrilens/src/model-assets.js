@@ -1,0 +1,34 @@
+export const REQUIRED_MODEL_ASSETS = [
+  'models/swin-food101/config.json',
+  'models/swin-food101/onnx/model_int8.onnx',
+  'models/mobileclip-s2/onnx/vision_model_fp16.onnx',
+  'data/vocabulary.json',
+  'data/label-embeddings.json',
+  'data/label-embeddings.bin'
+];
+
+export function validateAssetInventory(presentPaths) {
+  const present = new Set(presentPaths);
+  return {
+    ready: REQUIRED_MODEL_ASSETS.every((path) => present.has(path)),
+    missing: REQUIRED_MODEL_ASSETS.filter((path) => !present.has(path))
+  };
+}
+
+export function validateEmbeddingMetadata(vocabulary, metadata, binaryByteLength) {
+  if (!Array.isArray(vocabulary) || vocabulary.length === 0) {
+    return { valid: false, reason: 'Vocabulaire vide ou invalide.' };
+  }
+  const count = metadata?.count;
+  const dim = metadata?.dim;
+  if (!Number.isInteger(count) || count !== vocabulary.length) {
+    return { valid: false, reason: 'Le nombre d embeddings ne correspond pas au vocabulaire.' };
+  }
+  if (!Number.isInteger(dim) || dim <= 0) {
+    return { valid: false, reason: 'Dimension d embeddings invalide.' };
+  }
+  if (!Number.isInteger(binaryByteLength) || binaryByteLength !== count * dim * 4) {
+    return { valid: false, reason: 'Taille du fichier binaire incompatible avec count × dim × Float32.' };
+  }
+  return { valid: true, reason: null };
+}
