@@ -1,0 +1,36 @@
+name: NutriLens prototype checks
+
+on:
+  push:
+    branches:
+      - ia/nutrilens-prototype
+    paths:
+      - "prototype-nutrilens/**"
+      - ".github/workflows/nutrilens-prototype.yml"
+  pull_request:
+    paths:
+      - "prototype-nutrilens/**"
+      - ".github/workflows/nutrilens-prototype.yml"
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype-nutrilens
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: prototype-nutrilens/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run unit tests
+        run: npm test
+      - name: Build prototype
+        run: npm run build
