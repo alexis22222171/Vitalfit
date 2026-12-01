@@ -27,6 +27,7 @@ test("recherche les mots sans dépendre de leur ordre ni des accents", () => {
 test("trouve les mots avec ligatures quand la recherche utilise leur forme développée", () => {
  assert.deepEqual(searchLocalFoods(foods, "oeuf").map(f => f.id), ["oeuf"]);
  assert.deepEqual(searchLocalFoods(foods, "boeuf").map(f => f.id), ["boeuf"]);
+ assert.deepEqual(searchLocalFoods(foods, "oeuf").map(f => f.id), ["oeuf"]);
  assert.deepEqual(searchLocalFoods(foods, "coeur").map(f => f.id), ["coeur"]);
 });
 
