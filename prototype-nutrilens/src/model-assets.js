@@ -32,3 +32,18 @@ export function validateEmbeddingMetadata(vocabulary, metadata, binaryByteLength
   }
   return { valid: true, reason: null };
 }
+
+export function validateSwinConfig(config, expectedCount = 101) {
+  const labels = config?.id2label;
+  if (!labels || typeof labels !== 'object') {
+    return { valid: false, reason: 'config.json ne contient pas id2label.' };
+  }
+  const keys = Object.keys(labels).sort((a, b) => Number(a) - Number(b));
+  if (keys.length !== expectedCount || keys.some((key, index) => key !== String(index))) {
+    return { valid: false, reason: 'Les index id2label ne sont pas complets ou ne correspondent pas au nombre attendu.' };
+  }
+  if (keys.some((key) => typeof labels[key] !== 'string' || !labels[key].trim())) {
+    return { valid: false, reason: 'Une étiquette id2label est vide ou invalide.' };
+  }
+  return { valid: true, labels: keys.map((key) => labels[key]), reason: null };
+}
