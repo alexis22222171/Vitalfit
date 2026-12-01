@@ -34,3 +34,9 @@ jobs:
         run: npm test
       - name: Build prototype
         run: npm run build
+      - name: Download real ONNX model files (manual run only)
+        if: github.event_name == 'workflow_dispatch'
+        run: npm run assets:fetch
+      - name: Execute both ONNX models with synthetic image tensors (manual run only)
+        if: github.event_name == 'workflow_dispatch'
+        run: npm run models:smoke
