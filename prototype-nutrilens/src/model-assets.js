@@ -48,3 +48,22 @@ export function validateSwinConfig(config, expectedCount = 101) {
   }
   return { valid: true, labels: keys.map((key) => labels[key]), reason: null };
 }
+
+
+export function validateVocabulary(vocabulary) {
+  if (!Array.isArray(vocabulary) || vocabulary.length === 0) {
+    return { valid: false, reason: "Vocabulaire vide ou invalide." };
+  }
+  const ids = new Set();
+  for (const entry of vocabulary) {
+    if (!entry || typeof entry.id !== "string" || !entry.id.trim() ||
+        typeof entry.name !== "string" || !entry.name.trim() ||
+        typeof entry.nonFood !== "boolean" ||
+        (entry.f101 != null && (!Number.isInteger(entry.f101) || entry.f101 < 0 || entry.f101 >= 101))) {
+      return { valid: false, reason: "Entrée de vocabulaire invalide." };
+    }
+    if (ids.has(entry.id)) return { valid: false, reason: "Identifiant de vocabulaire dupliqué : " + entry.id };
+    ids.add(entry.id);
+  }
+  return { valid: true, reason: null, count: vocabulary.length };
+}
