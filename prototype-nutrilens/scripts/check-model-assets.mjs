@@ -1,18 +1,10 @@
 import { access, stat, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { validateEmbeddingMetadata } from '../src/model-assets.js';
+import { REQUIRED_MODEL_ASSETS, validateEmbeddingMetadata } from '../src/model-assets.js';
 import { validateNutritionDatabase } from '../src/nutrition-db.js';
 
 const root = process.cwd();
-const paths = [
-  'models/swin-food101/config.json',
-  'models/swin-food101/onnx/model_int8.onnx',
-  'models/mobileclip-s2/onnx/vision_model_fp16.onnx',
-  'data/vocabulary.json',
-  'data/label-embeddings.json',
-  'data/label-embeddings.bin',
-  'data/nutrition-db.json'
-];
+const paths = REQUIRED_MODEL_ASSETS;
 const missing = [];
 for (const path of paths) {
   try { await access(join(root, path)); }
