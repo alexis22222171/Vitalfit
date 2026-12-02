@@ -61,3 +61,11 @@ Ne pas ajouter de secret ou de clé API au front-end, aux fichiers de configurat
 Voir [TEST-PLAN.md](./TEST-PLAN.md) pour le protocole de test sur appareils réels.
 
 Dernière mise à jour technique : tests alignés sur le chemin Swin Food-101 seul.
+
+## Résultats de préparation automatisée (2 décembre 2026)
+
+Le workflow GitHub Actions `46860243552` a réellement téléchargé Swin Food-101, USDA FNDDS et le vocabulaire, extrait FNDDS et généré la base locale : **238 aliments mappés, 0 sans correspondance**, 160 Ko JSON bruts. Les contrôles Atwater, plages plausibles, 37 références nutritionnelles de référence, doublons autorisés et seuils protéiques ont tous réussi. La vérification runtime confirme 238 aliments détectables couverts par la base. Le modèle ONNX a été ouvert et a renvoyé 101 scores finis sur une entrée synthétique. Le workflow complet est vert.
+
+Le workflow `NutriLens test package` fabrique un artefact téléchargeable `nutrilens-test-site` (rétention 7 jours), rangé dans `nutrilens-test/` afin de préserver une éventuelle racine VitalFit déjà publiée. Il ne déploie pas vers GitHub Pages : le site Pages du dépôt est partagé avec VitalFit et un déploiement à la racine risquerait de remplacer le site existant. Pour tester sur téléphones, il faut publier cet artefact sur un hébergement de préproduction distinct (sous-domaine ou projet séparé).
+
+**Non encore validé :** précision sur photos réelles, performances iPhone Safari / Android Chrome, et hébergement public de préproduction. Le classificateur Food-101 ne possède pas de classe explicite « non alimentaire » ; les photos non alimentaires peuvent donc recevoir une proposition erronée et l'interface doit toujours laisser l'utilisateur corriger.
