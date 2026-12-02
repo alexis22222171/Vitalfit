@@ -7,9 +7,11 @@ Ce prototype est isolé sur la branche `ia/nutrilens-prototype`. Il ne modifie p
 - Toute l'analyse d'image et tous les calculs nutritionnels doivent rester locaux dans le navigateur.
 - Aucune photo ne doit être envoyée à un service externe.
 - Aucun service payant ni API à abonnement n'est requis.
-- Les aliments reconnus, les quantités et les valeurs nutritionnelles restent modifiables avant validation.
-- Les grammes affichés sont des portions types issues des priors de la base, pas une pesée réelle de la photo. Une estimation géométrique fiable demanderait un modèle de segmentation, une échelle physique et des hypothèses de hauteur/densité.
-- Pas de sélection tactile d'un aliment dans la photo : la recherche d'accompagnements est automatique et limitée aux associations configurées.
+- L'IA propose au maximum un plat principal : elle ne doit pas tenter de reconnaître tous les aliments de l'assiette.
+- L'utilisateur ajoute lui-même les autres ingrédients depuis la base nutritionnelle locale, puis peut modifier le nom et les grammes ou supprimer une ligne.
+- Les calories, protéines, glucides, lipides et fibres sont recalculés localement à chaque modification.
+- Les grammes proposés par l'IA sont une portion indicative issue de la base, pas une pesée réelle de la photo.
+- Aucune API d'analyse payante, aucune clé API et aucun compte fournisseur ne sont nécessaires.
 
 ## Architecture actuelle du prototype
 
@@ -18,7 +20,7 @@ Ce prototype est isolé sur la branche `ia/nutrilens-prototype`. Il ne modifie p
 3. `src/food-worker.js` décode la photo, applique l'orientation, la réduit à 1 280 px maximum, charge les modèles locaux et exécute la reconnaissance dans un worker.
 4. `src/model-loader.js` charge les fichiers locaux Swin Food-101, MobileCLIP-S2, le vocabulaire, les embeddings et la base nutritionnelle.
 5. `src/model-inference.js` prépare séparément les entrées Swin et MobileCLIP, exécute les deux sessions ONNX, fusionne les scores et renvoie des hypothèses classées.
-6. `src/companions.js` teste automatiquement les accompagnements configurés en quadrants puis dans les huit tuiles extérieures. Il ne prétend pas détecter arbitrairement tous les ingrédients d'une assiette.
+6. Les ingrédients supplémentaires sont ajoutés manuellement à partir de la base nutritionnelle locale. Le module expérimental `src/companions.js` n'est pas utilisé dans le parcours utilisateur.
 7. `src/nutrition-db.js` associe les identifiants reconnus aux fiches FNDDS locales et refuse les fiches dépourvues d'un des cinq nutriments requis.
 8. `src/nutrition.js` calcule les totaux à partir des valeurs pour 100 g et des grammes modifiables.
 
@@ -87,3 +89,23 @@ Le workflow GitHub Actions s'exécute automatiquement à chaque push sur `ia/nut
 En local, après `npm install` et `npm run assets:fetch`, lancer `npm run models:smoke`.
 
 Ce smoke test vérifie la compatibilité des fichiers ONNX et du runtime sur CPU. Il ne valide ni la précision sur une vraie photo, ni le temps de calcul sur téléphone, ni le chargement via ONNX Runtime Web/WASM dans un navigateur. Ces essais restent à effectuer séparément.
+
+
+## Parcours retenu pour l'essai utilisateur
+
+1. Choisir une seule photo du repas et vérifier l'aperçu.
+2. Lancer la reconnaissance locale : elle propose au maximum un plat principal.
+3. Corriger le nom et la portion en grammes si nécessaire.
+4. Ajouter manuellement chaque autre aliment depuis la base locale.
+5. Modifier les grammes, supprimer une ligne et vérifier que les cinq totaux changent immédiatement.
+6. Comparer les résultats à une référence nutritionnelle fiable et noter les écarts.
+
+## Coût et protection des secrets
+
+- Aucun appel à OpenAI ou à une API de vision payante n'est prévu dans ce prototype.
+- Ne pas ajouter de clé API dans le HTML, JavaScript, les fichiers de configuration Vite, les données publiques ou les commits Git.
+- Les photos restent dans le navigateur et le worker ; les ressources statiques (modèles et base) sont téléchargées séparément.
+- Le téléchargement initial utilise de la bande passante, mais ne déclenche pas de facturation API.
+- Toute future utilisation d'un service distant nécessitera une décision séparée et une clé exclusivement côté serveur.
+
+Voir [`TEST-PLAN.md`](./TEST-PLAN.md) pour le protocole de validation sur iPhone et Android.
