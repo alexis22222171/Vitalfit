@@ -49,7 +49,7 @@ button:active{transform:scale(.99)}
 <div style="margin-top:12px;background:#f1f7ee;padding:12px;border-radius:14px">
 <button type="button" id="analyzeFoodPhoto">🤖 Analyser les photos par l’IA</button>
 <p id="aiPhotoStatus" class="small" role="status">Analyse directement ici, sans changer de page. Le modèle est téléchargé une fois puis fonctionne dans ton navigateur ; les photos ne sont pas envoyées.</p>
-<div id="aiPhotoResults"></div><div id="nutrilensEmbed" style="display:none;margin-top:12px"><iframe id="nutrilensFrame" title="Analyse nutritionnelle NutriLens" src="about:blank" style="width:100%;height:1050px;border:0;border-radius:14px;background:#f5faf6" loading="lazy"></iframe></div>
+<div id="aiPhotoResults" aria-live="polite"></div>
 </div>
 <div class="card" style="margin-top:14px;background:#f8fbf6;box-shadow:none">
   <h3>📊 Bilan des repas validés aujourd’hui</h3>
@@ -246,6 +246,7 @@ document.getElementById('resetExercises').addEventListener('click',()=>{state.do
 const photoInput=document.getElementById('mealPhoto');
 const previews=document.getElementById('mealPreviews');
 let selectedMealPhotos=[],photoUrls=[];
+window.vitalfitSelectedMealPhotos=selectedMealPhotos;
 function renderPhotoPreviews(){
   photoUrls.forEach(url=>URL.revokeObjectURL(url));photoUrls=[];
   previews.innerHTML='';
@@ -442,6 +443,13 @@ foodCategories.forEach(category=>{
 });
 // Les aliments du repas restent en mémoire uniquement : aucun historique n'est créé.
 let mealFoods=[];
+window.addEventListener('vitalfit-nutrilens-food',event=>{
+ const f=event.detail?.food,p=f?.per100g,grams=Number(f?.grams);
+ if(!f||!p||!Number.isFinite(grams)||grams<1||!['kcal','protein','carbs','fat','fiber'].every(k=>Number.isFinite(Number(p[k]))))return;
+ mealFoods.push({name:String(f.label||f.name||'Aliment reconnu'),moment:'lunch',portion:grams,calories:Number(p.kcal),protein:Number(p.protein),carbs:Number(p.carbs),fiber:Number(p.fiber),fat:Number(p.fat)});
+ renderMeal();
+ document.getElementById('mealMessage').textContent=String(f.label||f.name||'Aliment')+' ajouté au repas ('+grams+' g). Vérifie la portion et les autres ingrédients.';
+});
 const number = id => Math.max(0, Number(document.getElementById(id).value) || 0);
 const totals = () => mealFoods.reduce((t,f)=>{
   const factor=f.portion/100;
@@ -494,95 +502,9 @@ document.getElementById('validateMeal').addEventListener('click',()=>{
 });
 render();renderExercises();
 
-// Import explicite d'un repas validé depuis NutriLens (même origine).
-try{
- const bridgeKey='vitalfit-nutrilens-pending-v1';
- const raw=localStorage.getItem(bridgeKey);
- if(raw){
-  const payload=JSON.parse(raw);
-  const t=payload&&payload.nutrients;
-  const keys=['kcal','protein','carbs','fat','fiber'];
-  if(payload.version===1&&t&&keys.every(k=>Number.isFinite(Number(t[k])))&&Number(t.kcal)>=0){
-   if(!state.dayNutrition)state.dayNutrition={meals:0,calories:0,protein:0,carbs:0,fiber:0,fat:0};
-   state.dayNutrition.meals++;
-   state.dayNutrition.calories+=Number(t.kcal);
-   state.dayNutrition.protein+=Number(t.protein);
-   state.dayNutrition.carbs+=Number(t.carbs);
-   state.dayNutrition.fat+=Number(t.fat);
-   state.dayNutrition.fiber+=Number(t.fiber);
-   const net=Math.round(Math.max(0,Number(t.carbs)-Number(t.fiber))*10)/10;
-   state.carbs=Math.round((state.carbs+net)*10)/10;
-   save();render();
-   document.getElementById('mealMessage').textContent='Repas NutriLens validé et ajouté au bilan du jour : '+Math.round(Number(t.kcal))+' kcal et '+net.toFixed(1)+' g de glucides nets.';
-   localStorage.removeItem(bridgeKey);
-   if(location.hash==='#alimentation')setTimeout(()=>document.getElementById('alimentation').scrollIntoView({behavior:'smooth'}),100);
-  }
- }
-}catch(error){console.warn('Import NutriLens non effectué :',error);}
 </script>
 
-<script>
-const aiButton=document.getElementById('analyzeFoodPhoto');
-const status=document.getElementById('aiPhotoStatus');
-const embed=document.getElementById('nutrilensEmbed');
-const frame=document.getElementById('nutrilensFrame');
-let frameReady=false, pendingPhoto=null;
-function sendPhotoToNutriLens(file){
-  if(!file){status.textContent='Choisis d’abord une photo de ton repas.';return;}
-  if(!file.type.startsWith('image/')){status.textContent='Le fichier sélectionné ne semble pas être une image.';return;}
-  pendingPhoto=file;
-  embed.style.display='block';
-  status.textContent='Ouverture de NutriLens dans VitalFit…';
-  const deliver=()=>{
-    try{
-      const doc=frame.contentDocument;
-      const input=doc&&doc.getElementById('photo');
-      const analyze=doc&&doc.getElementById('analyze');
-      if(!input||!analyze)throw new Error('Interface NutriLens non prête');
-      const transfer=new DataTransfer();transfer.items.add(pendingPhoto);input.files=transfer.files;
-      input.dispatchEvent(new Event('change',{bubbles:true}));
-      status.textContent='Photo transmise à NutriLens sur cet appareil. L’analyse démarre…';
-      analyze.click();
-      embed.scrollIntoView({behavior:'smooth',block:'start'});
-      pendingPhoto=null;
-    }catch(error){status.textContent='NutriLens ne s’est pas chargé correctement. Recharge la page et réessaie.';console.error(error);}
-  };
-  if(frameReady)deliver();
-  else if(frame.src==='about:blank'||!frame.src.includes('/nutrilens/')){
-    frame.addEventListener('load',()=>{frameReady=true;deliver();},{once:true});
-    frame.src='./nutrilens/?embed=1';
-  }else{
-    frame.addEventListener('load',()=>{frameReady=true;deliver();},{once:true});
-    frame.contentWindow.location.reload();
-  }
-}
-frame.addEventListener('load',()=>{if(frame.src!=='about:blank')frameReady=true;});
-aiButton.addEventListener('click',()=>{
-  const files=selectedMealPhotos.slice();
-  if(!files.length){status.textContent='Choisis d’abord une photo de ton repas.';return;}
-  sendPhotoToNutriLens(files[0]);
-  if(files.length>1)status.textContent='NutriLens analyse la première photo sélectionnée comme plat principal. Les autres photos restent disponibles dans VitalFit.';
-});
-window.addEventListener('message',event=>{
-  if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='nutrilens-meal-validated')return;
-  const t=event.data.nutrients;
-  const keys=['kcal','protein','carbs','fat','fiber'];
-  if(!t||!keys.every(k=>Number.isFinite(Number(t[k])))||Number(t.kcal)<0)return;
-  if(!state.dayNutrition)state.dayNutrition={meals:0,calories:0,protein:0,carbs:0,fiber:0,fat:0};
-  state.dayNutrition.meals++;
-  state.dayNutrition.calories+=Number(t.kcal);
-  state.dayNutrition.protein+=Number(t.protein);
-  state.dayNutrition.carbs+=Number(t.carbs);
-  state.dayNutrition.fat+=Number(t.fat);
-  state.dayNutrition.fiber+=Number(t.fiber);
-  const net=Math.round(Math.max(0,Number(t.carbs)-Number(t.fiber))*10)/10;
-  state.carbs=Math.round((state.carbs+net)*10)/10;
-  save();render();
-  document.getElementById('mealMessage').textContent='Repas NutriLens validé et ajouté au bilan du jour : '+Math.round(Number(t.kcal))+' kcal et '+net.toFixed(1)+' g de glucides nets.';
-  status.textContent='Repas NutriLens ajouté au bilan VitalFit.';
-  document.getElementById('alimentation').scrollIntoView({behavior:'smooth',block:'start'});
-});
-</script>
+<script type="module" src="./nutrilens/assets/vitalfit-integration.js"></script>
 
 
 </body>
