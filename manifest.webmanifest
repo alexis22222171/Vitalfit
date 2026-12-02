@@ -8,6 +8,12 @@
   "theme_color": "#eaf4e7",
   "icons": [
     {
+      "src": "icons/vitalfit-avocat-180.png?v=1",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "icons/vitalfit-avocat.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
