@@ -14,7 +14,6 @@
     "assets:fetch": "node scripts/fetch-model-assets.mjs",
     "assets:fetch:prep": "node scripts/fetch-preparation-assets.mjs",
     "data:build": "node scripts/build-nutrition-db.mjs",
-    "data:embeddings": "node scripts/build-embeddings.mjs",
     "models:smoke": "node scripts/smoke-test-models.mjs"
   },
   "dependencies": {
@@ -22,7 +21,6 @@
   },
   "devDependencies": {
     "vite": "^6.0.0",
-    "@huggingface/transformers": "3.7.2",
     "onnxruntime-node": "1.27.0"
   }
 }
