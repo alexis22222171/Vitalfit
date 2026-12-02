@@ -56,9 +56,14 @@ if(exportMeal)exportMeal.addEventListener("click",()=>{
  const t=calculate();
  const payload={version:1,createdAt:new Date().toISOString(),nutrients:t,foods:foods.map(f=>({name:f.name,grams:f.grams}))};
  try{
-  localStorage.setItem("vitalfit-nutrilens-pending-v1",JSON.stringify(payload));
-  status.textContent="Repas prêt : retour vers VitalFit pour l’ajouter à ton bilan du jour…";
-  window.location.href="../VitalFit.html#alimentation";
+  if(window.parent!==window){
+   window.parent.postMessage({type:"nutrilens-meal-validated",nutrients:t,foods:payload.foods},window.location.origin);
+   status.textContent="Repas validé et transmis à VitalFit. Tu peux fermer cette zone.";
+  }else{
+   localStorage.setItem("vitalfit-nutrilens-pending-v1",JSON.stringify(payload));
+   status.textContent="Repas prêt : retour vers VitalFit pour l'ajouter à ton suivi du jour…";
+   window.location.href="../VitalFit.html#alimentation";
+  }
  }catch(error){status.textContent="Impossible de transmettre le repas à VitalFit sur cet appareil. Vérifie l’espace de stockage du navigateur.";}
 });
 render();
