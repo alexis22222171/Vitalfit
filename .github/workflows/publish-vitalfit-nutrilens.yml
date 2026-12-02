@@ -1,5 +1,5 @@
 name: Publish VitalFit + NutriLens live
-# Rebuild to include the ONNX Runtime ES module assets.
+# Deploy from a fresh workflow run; do not retry an upload job that creates duplicate Pages artifacts.
 
 on:
   workflow_dispatch:
