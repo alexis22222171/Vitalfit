@@ -1,8 +1,5 @@
 /**
- * Prétraitements image utilisés par les deux têtes NutriLens.
- * Swin : carré 224, bicubique + normalisation ImageNet.
- * MobileCLIP : côté court 256, recadrage central 256², valeurs RGB 0..1.
- * Données RGBA et calculs restent dans le worker local.
+ * Prétraitement de l'image pour le classificateur Swin Food-101 : carré 224, bicubique et normalisation ImageNet. Les pixels restent dans le worker local.
  */
 export function resizeBilinear(img,dstW,dstH){
  const {data:src,width:sw,height:sh}=img;
