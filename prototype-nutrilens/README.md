@@ -1,6 +1,6 @@
-# VitalFit — prototype NutriLens
+# VitalFit — NutriLens
 
-Prototype isolé sur la branche `ia/nutrilens-prototype`. La branche `main` et l'application publiée ne sont pas modifiées.
+NutriLens est publié sur le site VitalFit à l'adresse https://alexis22222171.github.io/Vitalfit/nutrilens/. Le code source et les évolutions du prototype restent suivis sur la branche `ia/nutrilens-prototype`; le déploiement public est piloté par `.github/workflows/publish-vitalfit-nutrilens.yml` sur `main`.
 
 ## Parcours produit
 
@@ -50,22 +50,22 @@ Le dossier extrait de FNDDS doit contenir un sous-dossier `FoodData*` avec `food
 
 Le workflow GitHub Actions lance les tests unitaires, le build, télécharge le modèle Swin et exécute une inférence ONNX synthétique. Ce smoke test confirme que le graphe s'ouvre et renvoie 101 scores finis ; il ne valide pas la précision alimentaire.
 
-Restent à effectuer avant validation : génération complète de la base nutritionnelle, vérification de couverture des aliments, analyse de vraies photos, temps de calcul sur iPhone Safari et Android Chrome, chargement ONNX Runtime Web/WASM sur ces navigateurs et contrôle réseau/privacy.
+Le déploiement public réussi confirme la construction et la publication du site, mais ne remplace pas les essais sur appareils réels. Restent à valider : analyse de vraies photos, temps de calcul sur iPhone Safari et Android Chrome, chargement ONNX Runtime Web/WASM sur ces navigateurs et contrôle réseau/privacy.
 
 GitHub Pages ne permet pas de définir librement les en-têtes COOP/COEP ; l'application doit donc fonctionner avec un seul thread WASM dans ce contexte.
 
+Le classificateur Food-101 ne possède pas de classe explicite « non alimentaire » ; les photos non alimentaires peuvent donc recevoir une proposition erronée. L'interface doit toujours laisser l'utilisateur corriger le résultat.
+
 ## Sécurité et séparation de production
 
-Ne pas ajouter de secret ou de clé API au front-end, aux fichiers de configuration ou aux commits. Ne pas fusionner cette branche dans `main` et ne pas remplacer l'IA de production avant validation explicite.
+Ne pas ajouter de secret ou de clé API au front-end, aux fichiers de configuration ou aux commits. NutriLens est actuellement publié comme outil de test à l'adresse ci-dessus ; ne pas présenter sa reconnaissance ou ses portions comme validées tant que les essais réels ne sont pas terminés.
 
 Voir [TEST-PLAN.md](./TEST-PLAN.md) pour le protocole de test sur appareils réels.
 
-Dernière mise à jour technique : tests alignés sur le chemin Swin Food-101 seul.
-
 ## Résultats de préparation automatisée (2 décembre 2026)
 
-Le workflow GitHub Actions `46860243552` a réellement téléchargé Swin Food-101, USDA FNDDS et le vocabulaire, extrait FNDDS et généré la base locale : **238 aliments mappés, 0 sans correspondance**, 160 Ko JSON bruts. Les contrôles Atwater, plages plausibles, 37 références nutritionnelles de référence, doublons autorisés et seuils protéiques ont tous réussi. La vérification runtime confirme 238 aliments détectables couverts par la base. Le modèle ONNX a été ouvert et a renvoyé 101 scores finis sur une entrée synthétique. Le workflow complet est vert.
+Le workflow GitHub Actions `46860243552` a réellement téléchargé Swin Food-101, USDA FNDDS et le vocabulaire, extrait FNDDS et généré la base locale : **238 aliments mappés, 0 sans correspondance**, 160 Ko JSON bruts. Les contrôles Atwater, plages plausibles, 37 références nutritionnelles de référence, doublons autorisés et seuils protéiques ont tous réussi. La vérification runtime confirme 238 aliments détectables couverts par la base. Le modèle ONNX a été ouvert et a renvoyé 101 scores finis sur une entrée synthétique.
 
-Le workflow `NutriLens test package` fabrique un artefact téléchargeable `nutrilens-test-site` (rétention 7 jours), rangé dans `nutrilens-test/` afin de préserver une éventuelle racine VitalFit déjà publiée. Il ne déploie pas vers GitHub Pages : le site Pages du dépôt est partagé avec VitalFit et un déploiement à la racine risquerait de remplacer le site existant. Pour tester sur téléphones, il faut publier cet artefact sur un hébergement de préproduction distinct (sous-domaine ou projet séparé).
+Le workflow de publication GitHub Pages `46870580166` est terminé avec succès : les tests, la compilation, l'assemblage du site VitalFit avec `/nutrilens/` et le déploiement sont verts.
 
-**Non encore validé :** précision sur photos réelles, performances iPhone Safari / Android Chrome, et hébergement public de préproduction. Le classificateur Food-101 ne possède pas de classe explicite « non alimentaire » ; les photos non alimentaires peuvent donc recevoir une proposition erronée et l'interface doit toujours laisser l'utilisateur corriger.
+**Non encore validé :** précision sur photos réelles, performances iPhone Safari / Android Chrome et comportement réseau sur appareils réels.
