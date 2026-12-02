@@ -44,7 +44,7 @@ jobs:
 
       - name: Install NutriLens dependencies
         working-directory: prototype-source/prototype-nutrilens
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Download model and nutrition source data
         working-directory: prototype-source/prototype-nutrilens
