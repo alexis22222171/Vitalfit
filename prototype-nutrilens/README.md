@@ -1,15 +1,17 @@
 # VitalFit — prototype d'intégration NutriLens
 
-Ce prototype est isolé sur la branche `ia/nutrilens-prototype`. Il ne modifie pas l'application de production sur `main`.
+Ce prototype de test est isolé sur `test/nutrilens-manual-first`, créé depuis `ia/nutrilens-prototype`. Il ne modifie pas l'application de production sur `main`.
 
 ## Objectif et règles
 
 - Toute l'analyse d'image et tous les calculs nutritionnels doivent rester locaux dans le navigateur.
 - Aucune photo ne doit être envoyée à un service externe.
 - Aucun service payant ni API à abonnement n'est requis.
-- Les aliments reconnus, les quantités et les valeurs nutritionnelles restent modifiables avant validation.
-- Les grammes affichés sont des portions types issues des priors de la base, pas une pesée réelle de la photo. Une estimation géométrique fiable demanderait un modèle de segmentation, une échelle physique et des hypothèses de hauteur/densité.
-- Pas de sélection tactile d'un aliment dans la photo : la recherche d'accompagnements est automatique et limitée aux associations configurées.
+- L'IA propose au maximum un plat principal : elle ne doit pas tenter de reconnaître tous les aliments de l'assiette.
+- L'utilisateur ajoute lui-même les autres ingrédients depuis la base nutritionnelle locale, puis peut modifier le nom et les grammes ou supprimer une ligne.
+- Les calories, protéines, glucides, lipides et fibres sont recalculés localement à chaque modification.
+- Les grammes proposés par l'IA sont une portion indicative issue de la base, pas une pesée réelle de la photo.
+- Aucune API d'analyse payante, aucune clé API et aucun compte fournisseur ne sont nécessaires.
 
 ## Architecture actuelle du prototype
 
@@ -18,7 +20,7 @@ Ce prototype est isolé sur la branche `ia/nutrilens-prototype`. Il ne modifie p
 3. `src/food-worker.js` décode la photo, applique l'orientation, la réduit à 1 280 px maximum, charge les modèles locaux et exécute la reconnaissance dans un worker.
 4. `src/model-loader.js` charge les fichiers locaux Swin Food-101, MobileCLIP-S2, le vocabulaire, les embeddings et la base nutritionnelle.
 5. `src/model-inference.js` prépare séparément les entrées Swin et MobileCLIP, exécute les deux sessions ONNX, fusionne les scores et renvoie des hypothèses classées.
-6. `src/companions.js` teste automatiquement les accompagnements configurés en quadrants puis dans les huit tuiles extérieures. Il ne prétend pas détecter arbitrairement tous les ingrédients d'une assiette.
+6. Les accompagnements et ingrédients supplémentaires sont ajoutés manuellement par recherche dans la base nutritionnelle locale. Le module expérimental `src/companions.js` n'est pas utilisé dans le parcours utilisateur.
 7. `src/nutrition-db.js` associe les identifiants reconnus aux fiches FNDDS locales et refuse les fiches dépourvues d'un des cinq nutriments requis.
 8. `src/nutrition.js` calcule les totaux à partir des valeurs pour 100 g et des grammes modifiables.
 
@@ -65,8 +67,8 @@ npm run dev
 
 ## Limites connues
 
-- Le parcours principal reconnaît une catégorie/plat dominant, pas chaque ingrédient visible.
-- Les accompagnements sont recherchés uniquement pour les plats ayant une liste d'associations configurée.
+- Le parcours principal reconnaît au mieux une catégorie/plat dominant, pas chaque ingrédient visible.
+- Les ingrédients supplémentaires sont ajoutés manuellement à partir de la base nutritionnelle locale.
 - Les portions proposées sont des valeurs typiques, non une mesure de la masse photographiée.
 - Le scan automatique des quadrants et des tuiles peut produire des faux positifs ; les résultats doivent être vérifiés.
 - La compatibilité des workers, d'OffscreenCanvas et de WebAssembly doit être testée sur les appareils cibles.
@@ -87,3 +89,25 @@ Le workflow GitHub Actions s'exécute automatiquement à chaque push sur `ia/nut
 En local, après `npm install` et `npm run assets:fetch`, lancer `npm run models:smoke`.
 
 Ce smoke test vérifie la compatibilité des fichiers ONNX et du runtime sur CPU. Il ne valide ni la précision sur une vraie photo, ni le temps de calcul sur téléphone, ni le chargement via ONNX Runtime Web/WASM dans un navigateur. Ces essais restent à effectuer séparément.
+
+
+## Parcours retenu pour l'essai utilisateur
+
+1. Choisir une seule photo du repas et vérifier l'aperçu.
+2. Lancer la reconnaissance locale : elle propose au maximum un plat principal.
+3. Corriger le nom et la portion en grammes si nécessaire.
+4. Ajouter manuellement chaque autre aliment (ex. riz, légumes, sauce, pain) depuis la base locale.
+5. Modifier les grammes, supprimer une ligne et vérifier que les cinq totaux changent immédiatement.
+6. Comparer les résultats à une référence nutritionnelle fiable et noter les écarts.
+
+L'essai ne doit pas être considéré comme validé tant que le chargement des modèles et de la base nutritionnelle n'a pas été vérifié dans un vrai navigateur mobile. Le test ONNX synthétique de CI n'évalue pas la justesse sur des photos de repas.
+
+## Coût et protection des secrets
+
+- Aucun appel à OpenAI ou à une API de vision payante n'est prévu dans ce prototype.
+- Ne pas ajouter de clé API dans le HTML, JavaScript, les fichiers de configuration Vite, les données publiques ou les commits Git.
+- Le navigateur ne charge que les modèles et données statiques du prototype depuis son origine ; les photos restent dans le navigateur et le worker.
+- Le téléchargement initial des modèles et de la base demande une connexion internet et peut consommer du forfait de données, mais ne déclenche pas de facturation API. Une fois les ressources en cache, la reconnaissance s'exécute localement.
+- Si une future version utilise un service distant, elle devra faire l'objet d'une décision séparée, avec clé exclusivement côté serveur et sans activation par défaut.
+
+Voir [`TEST-PLAN.md`](./TEST-PLAN.md) pour le protocole de validation avant toute intégration à VitalFit.
