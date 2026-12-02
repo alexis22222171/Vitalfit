@@ -41,5 +41,5 @@ jobs:
           key: nutrilens-models-${{ hashFiles('prototype-nutrilens/scripts/fetch-model-assets.mjs') }}
       - name: Download real ONNX model files
         run: npm run assets:fetch
-      - name: Execute both ONNX models with synthetic image tensors
+      - name: Execute Swin Food-101 with a synthetic image tensor
         run: npm run models:smoke
