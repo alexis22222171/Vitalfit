@@ -2,6 +2,7 @@ import { normalizeFoodResult } from "./inference-contract.js";
 import { searchLocalFoods } from "./food-search.js";
 import { createManualFoodEntry } from "./manual-food.js";
 import { sumNutrients } from "./nutrition.js";
+import { frenchFoodName, frenchFoodAliases } from "./food-fr.js";
 import { validateImageBlob } from "./image-validation.js";
 const status=document.querySelector("#status"), photo=document.querySelector("#photo"), preview=document.querySelector("#preview"), analyze=document.querySelector("#analyze"), clearMeal=document.querySelector("#clear-meal"), foodsHost=document.querySelector("#foods"), totalsHost=document.querySelector("#totals"), foodSearch=document.querySelector("#food-search"), foodOptions=document.querySelector("#food-options"), addFood=document.querySelector("#add-food"), foodGrams=document.querySelector("#food-grams"), foodMatchCount=document.querySelector("#food-match-count");
 const exportMeal=document.querySelector("#export-meal");
@@ -16,7 +17,7 @@ function render(){if(exportMeal)exportMeal.disabled=foods.length===0;foodsHost.r
 function renderTotals(){const t=calculate();totalsHost.replaceChildren();for(const [k,l,u] of [["kcal","Calories","kcal"],["protein","Protéines","g"],["carbs","Glucides","g"],["fat","Lipides","g"],["fiber","Fibres","g"]]){const d=document.createElement("div"),b=document.createElement("b");b.textContent=fmt(t[k])+" "+u;d.append(b,document.createTextNode(l));totalsHost.append(d);}}
 
 function renderFoodMatches(){
- const matches=searchLocalFoods(localFoods,foodSearch.value,40);
+ const matches=searchLocalFoods(localFoods,foodSearch.value,100);
  foodOptions.replaceChildren();
  for(const f of matches){const option=document.createElement("option");option.value=f.id;option.textContent=f.name+" — portion type "+f.grams+" g";foodOptions.append(option);}
  foodMatchCount.textContent=matches.length+" aliment(s) correspondant(s)"+(localFoods.length?" sur "+localFoods.length+" disponibles":"");
@@ -28,7 +29,7 @@ async function loadLocalFoods(){
   const response=await fetch(base+"data/nutrition-db.json");
   if(!response.ok)throw new Error("Base locale indisponible");
   const db=await response.json();
-  localFoods=Object.entries(db.foods||{}).filter(([,f])=>f&&typeof f.name==="string"&&f.per100g&&["kcal","protein","carbs","fat","fiber"].every(k=>Number.isFinite(f.per100g[k]))).map(([id,f])=>({id,name:f.name,grams:Number.isFinite(f.prior?.serve)&&f.prior.serve>0?f.prior.serve:100,per100g:f.per100g})).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+  localFoods=Object.entries(db.foods||{}).filter(([,f])=>f&&typeof f.name==="string"&&f.per100g&&["kcal","protein","carbs","fat","fiber"].every(k=>Number.isFinite(f.per100g[k]))).map(([id,f])=>({id,name:frenchFoodName(f.name),aliases:[...(f.aliases||[]),f.name,...frenchFoodAliases(f.name)],grams:Number.isFinite(f.prior?.serve)&&f.prior.serve>0?f.prior.serve:100,per100g:f.per100g})).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
   if(!localFoods.length)throw new Error("Aucun aliment exploitable dans la base locale");
   addFood.disabled=false;renderFoodMatches();
  }catch(error){addFood.disabled=true;foodMatchCount.textContent="Base nutritionnelle locale non disponible : "+error.message;}
