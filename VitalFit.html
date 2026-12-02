@@ -271,7 +271,7 @@ photoInput.addEventListener('change',()=>{
   renderPhotoPreviews();
 });
 document.getElementById('removePhoto').addEventListener('click',()=>{
-  selectedMealPhotos=[];photoInput.value='';renderPhotoPreviews();
+  selectedMealPhotos.length=0;photoInput.value='';renderPhotoPreviews();
 });
 
 // Valeurs moyennes indicatives pour 100 g ; elles varient selon la préparation et la marque.
@@ -504,7 +504,7 @@ render();renderExercises();
 
 </script>
 
-<script type="module" src="./nutrilens/assets/vitalfit-integration.js"></script>
+<script type="module" src="./nutrilens/assets/vitalfit-integration.js?v=2"></script>
 
 
 </body>
