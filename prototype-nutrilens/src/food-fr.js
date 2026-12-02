@@ -63,7 +63,7 @@ export function frenchFoodName(name) {
  return out.charAt(0).toLocaleUpperCase("fr")+out.slice(1);
 }
 export function frenchFoodAliases(name) {
- const label=frenchFoodName(name), normalized=NORMALIZE(name), aliases=new Set([label]);
+ const label=frenchFoodName(name), normalized=NORMALIZE(name), aliases=new Set([label, String(name ?? "")]);
  if(PHRASES[normalized])aliases.add(PHRASES[normalized]);
  const extra={
   "french fries":["pommes frites","frites maison"],"potato chips":["chips aperitif","chips de pommes de terre"],
