@@ -1,5 +1,6 @@
 name: Publish VitalFit + NutriLens live
 # Deploy from a fresh workflow run; do not retry an upload job that creates duplicate Pages artifacts.
+# Rebuild with the latest ia/nutrilens-prototype source.
 
 on:
   workflow_dispatch:
