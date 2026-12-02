@@ -52,7 +52,7 @@ button:active{transform:scale(.99)}
 <div style="margin-top:12px;background:#f1f7ee;padding:12px;border-radius:14px">
 <button type="button" id="analyzeFoodPhoto">🤖 Analyser les photos par l’IA</button>
 <p id="aiPhotoStatus" class="small" role="status">Analyse directement ici, sans changer de page. Le modèle est téléchargé une fois puis fonctionne dans ton navigateur ; les photos ne sont pas envoyées.</p>
-<div id="aiPhotoResults"></div>
+<div id="aiPhotoResults"></div><div id="nutrilensEmbed" style="display:none;margin-top:12px"><iframe id="nutrilensFrame" title="Analyse nutritionnelle NutriLens" src="about:blank" style="width:100%;height:1050px;border:0;border-radius:14px;background:#f5faf6" loading="lazy"></iframe></div>
 </div>
 <div class="card" style="margin-top:14px;background:#f8fbf6;box-shadow:none">
   <h3>📊 Bilan des repas validés aujourd’hui</h3>
@@ -526,63 +526,66 @@ try{
 }catch(error){console.warn('Import NutriLens non effectué :',error);}
 </script>
 
-<script type="module">
+<script>
 const aiButton=document.getElementById('analyzeFoodPhoto');
-let foodClassifier=null;
-const translate={
-   'apple pie':'tarte aux pommes','baby back ribs':'ribs','baklava':'baklava','beef carpaccio':'carpaccio de bœuf','beef tartare':'tartare de bœuf','beet salad':'salade de betteraves','bibimbap':'bibimbap','bread pudding':'pudding au pain','breakfast burrito':'burrito','bruschetta':'bruschetta','caesar salad':'salade César','cannoli':'cannoli','caprese salad':'salade caprese','carrot cake':'gâteau aux carottes','ceviche':'ceviche','cheesecake':'cheesecake','cheese plate':'plateau de fromages','chicken curry':'curry de poulet','chicken quesadilla':'quesadilla au poulet','chicken wings':'ailes de poulet','chocolate cake':'gâteau au chocolat','chocolate mousse':'mousse au chocolat','churros':'churros','clam chowder':'soupe de palourdes','club sandwich':'club sandwich','crab cakes':'galettes de crabe','creme brulee':'crème brûlée','croque monsieur':'croque-monsieur','cup cakes':'cupcakes','deviled eggs':'œufs mimosa','donuts':'donuts','dumplings':'raviolis','edamame':'edamame','eggs benedict':'œufs bénédicte','escargots':'escargots','falafel':'falafels','filet mignon':'filet mignon','fish and chips':'fish and chips','foie gras':'foie gras','french fries':'frites','french onion soup':'soupe à l’oignon','french toast':'pain perdu','fried calamari':'calamars frits','fried rice':'riz sauté','frozen yogurt':'yaourt glacé','garlic bread':'pain à l’ail','gnocchi':'gnocchis','greek salad':'salade grecque','grilled cheese sandwich':'sandwich au fromage','grilled salmon':'saumon grillé','guacamole':'guacamole','gyoza':'gyozas','hamburger':'hamburger','hot and sour soup':'soupe aigre-douce','hot dog':'hot-dog','huevos rancheros':'huevos rancheros','hummus':'houmous','ice cream':'glace','lasagna':'lasagnes','lobster bisque':'bisque de homard','lobster roll':'sandwich au homard','macaroni and cheese':'macaroni au fromage','macarons':'macarons','miso soup':'soupe miso','mussels':'moules','nachos':'nachos','omelette':'omelette','onion rings':'beignets d’oignon','oysters':'huîtres','pad thai':'pad thaï','paella':'paella','pancakes':'pancakes','panna cotta':'panna cotta','peking duck':'canard laqué','pho':'pho','pizza':'pizza','pork chop':'côte de porc','poutine':'poutine','prime rib':'côte de bœuf','pulled pork sandwich':'sandwich au porc effiloché','ramen':'ramen','ravioli':'raviolis','red velvet cake':'gâteau red velvet','risotto':'risotto','samosa':'samosas','sashimi':'sashimi','scallops':'coquilles Saint-Jacques','seaweed salad':'salade d’algues','shrimp and grits':'crevettes et polenta','spaghetti bolognese':'spaghetti bolognaise','spaghetti carbonara':'spaghetti carbonara','spring rolls':'rouleaux de printemps','steak':'steak','strawberry shortcake':'shortcake aux fraises','sushi':'sushi','tacos':'tacos','takoyaki':'takoyaki','tiramisu':'tiramisu','tuna tartare':'tartare de thon','waffles':'gaufres',
-   'chicken noodle soup':'soupe de poulet aux nouilles','chicken parmesan':'poulet parmesan','chicken teriyaki':'poulet teriyaki','chicken salad':'salade de poulet','chicken fried rice':'riz sauté au poulet','pasta salad':'salade de pâtes','potato salad':'salade de pommes de terre','soup':'soupe','salad':'salade','fried chicken':'poulet frit','roast chicken':'poulet rôti','grilled chicken':'poulet grillé','steamed vegetables':'légumes vapeur','vegetable soup':'soupe de légumes','rice':'riz','bread':'pain','meatloaf':'pain de viande','pasta primavera':'pâtes aux légumes','spaghetti':'spaghetti','chocolate':'chocolat','cake':'gâteau',
-   'arroz frito':'riz sauté','pollo al curry':'curry de poulet','ensalada griega':'salade grecque','ensalada césar':'salade César','ensalada caprese':'salade caprese','ensalada de remolacha':'salade de betteraves','salmón a la parrilla':'saumon grillé','patatas fritas':'frites','papas fritas':'frites','huevos benedictinos':'œufs bénédicte','tarta de manzana':'tarte aux pommes','pastel de chocolate':'gâteau au chocolat','mousse de chocolate':'mousse au chocolat','sopa de cebolla':'soupe à l’oignon','pan francés':'pain perdu','queso':'fromage','hamburguesa':'hamburger','fresas':'fraises'
-};
-const cleanLabel=s=>String(s||'').toLowerCase().trim().replace(/_/g,' ').replace(/\s+/g,' ');
-function confidenceText(score){
- if(score>=0.55)return 'Indice visuel assez marqué';
- if(score>=0.25)return 'Piste possible à vérifier';
- return 'Résultat très incertain';
+const status=document.getElementById('aiPhotoStatus');
+const embed=document.getElementById('nutrilensEmbed');
+const frame=document.getElementById('nutrilensFrame');
+let frameReady=false, pendingPhoto=null;
+function sendPhotoToNutriLens(file){
+  if(!file){status.textContent='Choisis d’abord une photo de ton repas.';return;}
+  if(!file.type.startsWith('image/')){status.textContent='Le fichier sélectionné ne semble pas être une image.';return;}
+  pendingPhoto=file;
+  embed.style.display='block';
+  status.textContent='Ouverture de NutriLens dans VitalFit…';
+  const deliver=()=>{
+    try{
+      const doc=frame.contentDocument;
+      const input=doc&&doc.getElementById('photo');
+      const analyze=doc&&doc.getElementById('analyze');
+      if(!input||!analyze)throw new Error('Interface NutriLens non prête');
+      const transfer=new DataTransfer();transfer.items.add(pendingPhoto);input.files=transfer.files;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      status.textContent='Photo transmise à NutriLens sur cet appareil. L’analyse démarre…';
+      analyze.click();
+      embed.scrollIntoView({behavior:'smooth',block:'start'});
+      pendingPhoto=null;
+    }catch(error){status.textContent='NutriLens ne s’est pas chargé correctement. Recharge la page et réessaie.';console.error(error);}
+  };
+  if(frameReady)deliver();
+  else if(frame.src==='about:blank'||!frame.src.includes('/nutrilens/')){
+    frame.addEventListener('load',()=>{frameReady=true;deliver();},{once:true});
+    frame.src='./nutrilens/?embed=1';
+  }else{
+    frame.addEventListener('load',()=>{frameReady=true;deliver();},{once:true});
+    frame.contentWindow.location.reload();
+  }
 }
-aiButton.addEventListener('click',async()=>{
- const files=selectedMealPhotos.slice();
- const status=document.getElementById('aiPhotoStatus'),results=document.getElementById('aiPhotoResults');
- results.innerHTML='';
- if(!files.length){status.textContent='Choisis d’abord une photo de ton repas.';return;}
- if(files.some(file=>!file.type.startsWith('image/'))){status.textContent='Un fichier sélectionné ne semble pas être une image.';return;}
- aiButton.disabled=true;aiButton.textContent='Chargement du modèle…';
- let succeeded=0,failed=0;
- try{
-  if(!foodClassifier){
-   status.textContent='Téléchargement initial du modèle (une seule fois sur cet appareil)…';
-   const {pipeline}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
-   foodClassifier=await pipeline('image-classification','onnx-community/swin-finetuned-food101-ONNX',{dtype:'q4'});
-  }
-  const title=document.createElement('h4');title.style.color='var(--green)';title.textContent='Suggestions de l’IA';results.appendChild(title);
-  const note=document.createElement('p');note.className='small';note.textContent='Reconnaissance directement dans VitalFit : chaque photo est analysée sur cet appareil. Le modèle compare le plat à 101 catégories ; les scores sont indicatifs.';results.appendChild(note);
-  for(let i=0;i<files.length;i++){
-   status.textContent='Analyse de la photo '+(i+1)+' sur '+files.length+'…';
-   const url=URL.createObjectURL(files[i]);
-   try{
-    const predictions=await foodClassifier(url,{top_k:5});
-    if(!Array.isArray(predictions)||!predictions.length)throw new Error('Aucune proposition');
-    const section=document.createElement('div');section.style.cssText='background:#f4f8f1;border-radius:12px;padding:12px;margin:10px 0';
-    const heading=document.createElement('strong');heading.textContent='Photo '+(i+1);section.appendChild(heading);
-    const best=predictions[0],bestScore=Number(best.score)||0;
-    const verdict=document.createElement('p');verdict.style.cssText='margin:8px 0;color:var(--green);font-weight:650';
-    verdict.textContent=bestScore>=0.55?'Meilleure piste : '+(translate[cleanLabel(best.label)]||best.label):'L’IA hésite : vérifie les pistes ci-dessous';
-    section.appendChild(verdict);
-    predictions.forEach((p,j)=>{
-     const score=Math.max(0,Math.min(1,Number(p.score)||0));
-     const line=document.createElement('p');line.className='small';line.style.margin='7px 0';
-     line.textContent=(j+1)+'. '+(translate[cleanLabel(p.label)]||p.label)+' — '+Math.round(score*100)+' %'+(j===0?' · '+confidenceText(score):'');
-     section.appendChild(line);
-    });
-    results.appendChild(section);succeeded++;
-   }catch(photoError){
-    failed++;const section=document.createElement('p');section.className='small';section.textContent='Photo '+(i+1)+' : impossible à analyser. Essaie une image plus nette, bien éclairée, où le plat occupe une bonne partie de la photo.';results.appendChild(section);
-   }finally{URL.revokeObjectURL(url);}
-  }
-  status.textContent=failed===0?'Analyse terminée pour '+succeeded+' photo(s). Confirme toujours le plat et sa composition toi-même.':succeeded+' photo(s) analysée(s), '+failed+' échec(s). Tu peux réessayer les photos concernées.';
- }catch(err){
-  console.error(err);status.textContent='Le modèle n’a pas pu démarrer. Vérifie ta connexion internet et réessaie. Les photos ne sont pas envoyées par VitalFit.';
- }finally{aiButton.disabled=false;aiButton.textContent='🤖 Analyser les photos par l’IA';}
+frame.addEventListener('load',()=>{if(frame.src!=='about:blank')frameReady=true;});
+aiButton.addEventListener('click',()=>{
+  const files=selectedMealPhotos.slice();
+  if(!files.length){status.textContent='Choisis d’abord une photo de ton repas.';return;}
+  sendPhotoToNutriLens(files[0]);
+  if(files.length>1)status.textContent='NutriLens analyse la première photo sélectionnée comme plat principal. Les autres photos restent disponibles dans VitalFit.';
+});
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='nutrilens-meal-validated')return;
+  const t=event.data.nutrients;
+  const keys=['kcal','protein','carbs','fat','fiber'];
+  if(!t||!keys.every(k=>Number.isFinite(Number(t[k])))||Number(t.kcal)<0)return;
+  if(!state.dayNutrition)state.dayNutrition={meals:0,calories:0,protein:0,carbs:0,fiber:0,fat:0};
+  state.dayNutrition.meals++;
+  state.dayNutrition.calories+=Number(t.kcal);
+  state.dayNutrition.protein+=Number(t.protein);
+  state.dayNutrition.carbs+=Number(t.carbs);
+  state.dayNutrition.fat+=Number(t.fat);
+  state.dayNutrition.fiber+=Number(t.fiber);
+  const net=Math.round(Math.max(0,Number(t.carbs)-Number(t.fiber))*10)/10;
+  state.carbs=Math.round((state.carbs+net)*10)/10;
+  save();render();
+  document.getElementById('mealMessage').textContent='Repas NutriLens validé et ajouté au bilan du jour : '+Math.round(Number(t.kcal))+' kcal et '+net.toFixed(1)+' g de glucides nets.';
+  status.textContent='Repas NutriLens ajouté au bilan VitalFit.';
+  document.getElementById('alimentation').scrollIntoView({behavior:'smooth',block:'start'});
 });
 </script>
 
