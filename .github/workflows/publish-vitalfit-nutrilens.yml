@@ -1,0 +1,92 @@
+name: Publish VitalFit + NutriLens live
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-vitalfit-nutrilens.yml"
+      - "VitalFit.html"
+      - "index.html"
+      - "prototype-nutrilens/**"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VitalFit production site
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Checkout NutriLens prototype
+        uses: actions/checkout@v4
+        with:
+          ref: ia/nutrilens-prototype
+          path: prototype-source
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype-source/prototype-nutrilens/package-lock.json
+
+      - name: Install NutriLens dependencies
+        working-directory: prototype-source/prototype-nutrilens
+        run: npm ci
+
+      - name: Download model and nutrition source data
+        working-directory: prototype-source/prototype-nutrilens
+        run: |
+          npm run assets:fetch
+          npm run assets:fetch:prep
+          mkdir -p tools/data/fndds
+          unzip -q tools/data/fndds.zip -d tools/data/fndds
+
+      - name: Build and validate nutrition database
+        working-directory: prototype-source/prototype-nutrilens
+        run: |
+          npm run data:build
+          npm run assets:check
+          npm test
+
+      - name: Build NutriLens
+        working-directory: prototype-source/prototype-nutrilens
+        run: npm run build
+
+      - name: Assemble complete VitalFit Pages site
+        run: |
+          mkdir -p site/nutrilens
+          git ls-files -z | while IFS= read -r -d '' file; do
+            mkdir -p "site/$(dirname "$file")"
+            cp "$file" "site/$file"
+          done
+          cp -a prototype-source/prototype-nutrilens/dist/. site/nutrilens/
+          touch site/.nojekyll
+          test -f site/VitalFit.html
+          test -f site/nutrilens/index.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload full site (VitalFit plus /nutrilens/)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
