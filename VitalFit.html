@@ -42,9 +42,6 @@ button:active{transform:scale(.99)}
 <div class="stat"><strong id="carbValue">0 / 30 g</strong><span class="small">Glucides nets</span></div>
 <div class="stat"><strong id="waterValue">0</strong><span id="waterThumb" aria-live="polite" style="display:none;font-size:1.5em" title="Objectif de 10 verres atteint">👍</span><span class="small">Verres d'eau</span></div>
 </div>
-<button class="secondary" id="carbMinus">− 1 g</button>
-<button id="carbPlus">+ 1 g</button>
-<p class="small">Le compteur se met à jour quand tu valides un repas. Les boutons servent seulement à corriger le total si besoin.</p>
 <label class="photo-label" for="mealPhoto">📸 Choisir une photo de mon repas</label>
 <input id="mealPhoto" type="file" accept="image/*" multiple hidden>
 <div id="mealPreviews" aria-live="polite"></div>
@@ -152,8 +149,6 @@ function render(){
   document.getElementById('waterThumb').style.display = state.water >= 10 ? 'inline' : 'none';
   document.getElementById('exerciseProgress').textContent = `${state.done.length} / 11 exercices terminés`;
 }
-document.getElementById('carbPlus').addEventListener('click',()=>{state.carbs++;save();render();});
-document.getElementById('carbMinus').addEventListener('click',()=>{state.carbs=Math.max(0,state.carbs-1);save();render();});
 document.getElementById('addWater').addEventListener('click',()=>{state.water++;save();render();});
 document.getElementById('resetWater').addEventListener('click',()=>{state.water=0;save();render();});
 const exercises = [
