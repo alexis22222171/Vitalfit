@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - ia/nutrilens-prototype
+      - test/nutrilens-manual-first
     paths:
       - "prototype-nutrilens/**"
       - ".github/workflows/nutrilens-prototype.yml"
