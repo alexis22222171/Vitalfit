@@ -1,8 +1,8 @@
-# Protocole de test réel — NutriLens sur iPhone et Android
+# Protocole de test réel — NutriLens publié sur VitalFit
 
 ## Objectif
 
-Valider le prototype sur appareils réels avant son intégration à VitalFit. Le parcours retenu est volontairement simple : l'IA propose au plus un plat principal ; l'utilisateur ajoute les autres aliments manuellement.
+Valider sur appareils réels la version de test publiée à https://alexis22222171.github.io/Vitalfit/nutrilens/. Le parcours retenu est volontairement simple : l'IA propose au plus un plat principal ; l'utilisateur ajoute les autres aliments manuellement.
 
 ## Navigateurs cibles
 
@@ -18,29 +18,16 @@ Valider le prototype sur appareils réels avant son intégration à VitalFit. Le
 - Les photos de test ne doivent pas être envoyées à GitHub, à un service d'analyse ou dans une issue.
 - Ne jamais committer de secret. Si une clé API est un jour exposée dans l'historique Git, la révoquer immédiatement.
 
-## Préparation des ressources
+## Préparation
 
-Dans le dossier `prototype-nutrilens/` :
-
-```sh
-npm install
-npm test
-npm run assets:fetch
-npm run assets:fetch:prep
-# Décompresser tools/data/fndds.zip dans tools/data/fndds/
-npm run data:build
-npm run data:embeddings
-npm run assets:check
-npm run models:smoke
-npm run build
-npm run dev
-```
-
-Les téléchargements de modèles et de données publiques ne nécessitent pas de clé API. La CI avec tenseurs synthétiques vérifie le chargement/inférence technique des modèles, pas la qualité de reconnaissance sur des photos de repas.
+1. Ouvrir https://alexis22222171.github.io/Vitalfit/nutrilens/ dans le navigateur cible.
+2. Actualiser la page. Si une ancienne version est conservée, ouvrir un nouvel onglet privé et réessayer.
+3. Vérifier que la page se charge sans message d'erreur.
+4. Choisir une photo locale de repas, sans visage ni information personnelle.
 
 ## Jeu d'essai : 10 photos
 
-Utiliser des photos personnelles de repas, sans visage ni information personnelle :
+Utiliser des photos personnelles de repas :
 
 1. Plat simple et reconnaissable (omelette, par exemple).
 2. Viande ou poisson avec accompagnement.
@@ -96,7 +83,7 @@ Ne pas ajouter une clé API pour réparer un échec : diagnostiquer les chemins 
 |---|---|---|---:|---|---|---|
 | 1–10 | iPhone/Safari ou Android/Chrome | Correct / plausible / faux | secondes | OK / échec | Oui / non | |
 
-## Critères proposés avant intégration
+## Critères proposés pour sortir de la phase de test
 
 - Tests unitaires et build réussis.
 - Modèles ONNX chargés et inférence technique exécutée.
@@ -115,4 +102,3 @@ Ces seuils sont des critères pratiques, pas une validation scientifique de la p
 - Détermination exacte des ingrédients cachés ou de la recette.
 - Mesure du poids réel à partir d'une photo.
 - Synchronisation cloud ou compte utilisateur.
-- Intégration dans la version publique VitalFit avant validation du test et revue du code.
