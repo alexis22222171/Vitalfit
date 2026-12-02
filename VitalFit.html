@@ -17,6 +17,7 @@ header{display:flex;align-items:center;gap:14px;background:var(--mint);padding:1
 .logo{width:64px;height:64px;flex:0 0 64px}h1{font-size:29px;color:var(--green);margin:0}header p{font-size:13px;margin:4px 0 0}
 h2{margin:26px 4px 4px}.intro{margin:0 4px 18px;color:#66806f}
 .card{background:white;padding:19px;margin:14px 0;border-radius:20px;box-shadow:0 3px 14px #315b3210}
+.day-meal-summary{border:3px solid #39e75f;box-shadow:0 0 0 3px #39e75f30,0 4px 16px #39e75f35}
 h3{margin:0 0 10px;color:var(--green)}p{line-height:1.45}
 button,.photo-label{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:#79b98b;color:white;font-size:16px;font-weight:650;text-align:center;margin-top:10px;cursor:pointer}
 button.secondary{background:#e8f2e5;color:var(--green)}
@@ -67,7 +68,7 @@ button:active{transform:scale(.99)}
   </div>
   <p id="mealMessage" class="small" role="status">Les valeurs sont des estimations à saisir ou à vérifier.</p>
 </div>
-<div class="card" style="margin-top:14px;background:#f8fbf6;box-shadow:none">
+<div class="card day-meal-summary" style="margin-top:14px;background:#f8fbf6;box-shadow:none">
   <h3>📊 Bilan des repas validés aujourd’hui</h3>
   <p class="small" id="dayMealCount">0 repas validés</p>
   <div class="stats"><div class="stat"><strong id="dayCalories">0 kcal</strong><span class="small">Calories</span></div><div class="stat"><strong id="dayProtein">0 g</strong><span class="small">Protéines</span></div><div class="stat"><strong id="dayCarbs">0 g</strong><span class="small">Glucides totaux</span></div><div class="stat"><strong id="dayNetCarbs">0 g</strong><span class="small">Glucides nets</span></div><div class="stat"><strong id="dayFat">0 g</strong><span class="small">Lipides</span></div><div class="stat"><strong id="dayFiber">0 g</strong><span class="small">Fibres</span></div></div>
