@@ -59,3 +59,5 @@ GitHub Pages ne permet pas de définir librement les en-têtes COOP/COEP ; l'app
 Ne pas ajouter de secret ou de clé API au front-end, aux fichiers de configuration ou aux commits. Ne pas fusionner cette branche dans `main` et ne pas remplacer l'IA de production avant validation explicite.
 
 Voir [TEST-PLAN.md](./TEST-PLAN.md) pour le protocole de test sur appareils réels.
+
+Dernière mise à jour technique : tests alignés sur le chemin Swin Food-101 seul.
