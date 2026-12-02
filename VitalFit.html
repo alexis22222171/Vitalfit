@@ -34,7 +34,7 @@ button:active{transform:scale(.99)}
 <div class="tagline-banner" style="margin:14px 0 18px;padding:4px 2px;border-radius:0;background:transparent;color:#35b85a;text-align:center;font-size:24px;font-weight:900;line-height:1.2;text-shadow:0 1px 2px #b8eac7">Moins de glucides et plus de vitalité !</div>
 <h2>Bonjour ! 🌿</h2><p class="intro">Aujourd'hui, prenons soin de toi à ton rythme.</p>
 
-<section class="card">
+<section class="card" id="alimentation">
 <h3>🥗 Mon alimentation</h3>
 <p>Mon repère : 30 g de glucides nets par jour</p>
 <div class="progress"><div class="bar" id="carbBar"></div></div>
@@ -498,6 +498,32 @@ document.getElementById('validateMeal').addEventListener('click',()=>{
   document.getElementById('mealMessage').textContent='Repas validé : '+mealNet.toFixed(1)+' g de glucides nets ajoutés. Total du jour : '+state.carbs.toFixed(1)+' g. (Glucides totaux du repas : '+t.carbs.toFixed(1)+' g ; fibres : '+t.fiber.toFixed(1)+' g.)';
 });
 render();renderExercises();
+
+// Import explicite d'un repas validé depuis NutriLens (même origine).
+try{
+ const bridgeKey='vitalfit-nutrilens-pending-v1';
+ const raw=localStorage.getItem(bridgeKey);
+ if(raw){
+  const payload=JSON.parse(raw);
+  const t=payload&&payload.nutrients;
+  const keys=['kcal','protein','carbs','fat','fiber'];
+  if(payload.version===1&&t&&keys.every(k=>Number.isFinite(Number(t[k])))&&Number(t.kcal)>=0){
+   if(!state.dayNutrition)state.dayNutrition={meals:0,calories:0,protein:0,carbs:0,fiber:0,fat:0};
+   state.dayNutrition.meals++;
+   state.dayNutrition.calories+=Number(t.kcal);
+   state.dayNutrition.protein+=Number(t.protein);
+   state.dayNutrition.carbs+=Number(t.carbs);
+   state.dayNutrition.fat+=Number(t.fat);
+   state.dayNutrition.fiber+=Number(t.fiber);
+   const net=Math.round(Math.max(0,Number(t.carbs)-Number(t.fiber))*10)/10;
+   state.carbs=Math.round((state.carbs+net)*10)/10;
+   save();render();
+   document.getElementById('mealMessage').textContent='Repas NutriLens validé et ajouté au bilan du jour : '+Math.round(Number(t.kcal))+' kcal et '+net.toFixed(1)+' g de glucides nets.';
+   localStorage.removeItem(bridgeKey);
+   if(location.hash==='#alimentation')setTimeout(()=>document.getElementById('alimentation').scrollIntoView({behavior:'smooth'}),100);
+  }
+ }
+}catch(error){console.warn('Import NutriLens non effectué :',error);}
 </script>
 
 <script type="module">
