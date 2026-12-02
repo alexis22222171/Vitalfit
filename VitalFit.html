@@ -368,17 +368,45 @@ const commonFoods={
   pistachios:{name:'Pistaches',portion:15,calories:560,protein:20.2,carbs:27.2,fiber:10.6,fat:45.3},
   flaxSeeds:{name:'Lin',portion:10,calories:534,protein:18.3,carbs:28.9,fiber:27.3,fat:42.2},
   chiaSeeds:{name:'Chia',portion:10,calories:486,protein:16.5,carbs:42.1,fiber:34.4,fat:30.7},
-  rapeseedOil:{name:'Huile de colza',portion:10,calories:884,protein:0,carbs:0,fiber:0,fat:100}
+  rapeseedOil:{name:'Huile de colza',portion:10,calories:884,protein:0,carbs:0,fiber:0,fat:100},
+  pork:{name:'Porc maigre cuit',portion:120,calories:190,protein:29,carbs:0,fiber:0,fat:7},
+  mincedBeef:{name:'Steak haché 5 % cuit',portion:120,calories:170,protein:26,carbs:0,fiber:0,fat:7},
+  lamb:{name:'Agneau cuit',portion:120,calories:250,protein:25,carbs:0,fiber:0,fat:16},
+  duckHam:{name:'Jambon cru',portion:30,calories:240,protein:28,carbs:0.5,fiber:0,fat:14},
+  cannedTuna:{name:'Thon au naturel égoutté',portion:100,calories:116,protein:26,carbs:0,fiber:0,fat:1},
+  sole:{name:'Sole cuite',portion:120,calories:90,protein:19,carbs:0,fiber:0,fat:1.5},
+  seitan:{name:'Seitan',portion:100,calories:140,protein:25,carbs:5,fiber:1,fat:2},
+  whiteBeans:{name:'Haricots blancs cuits',portion:100,calories:115,protein:7.7,carbs:20,fiber:6.3,fat:0.5},
+  flageolets:{name:'Flageolets cuits',portion:100,calories:95,protein:6.5,carbs:16,fiber:6,fat:0.5},
+  edamame:{name:'Edamame',portion:100,calories:121,protein:12,carbs:9.9,fiber:5.2,fat:5.2},
+  cottageCheese:{name:'Cottage cheese',portion:100,calories:98,protein:11.5,carbs:3.4,fiber:0,fat:4.3},
+  petitSuisse:{name:'Petit-suisse nature',portion:60,calories:135,protein:9,carbs:4,fiber:0,fat:9},
+  skimMilk:{name:'Lait écrémé',portion:150,calories:34,protein:3.4,carbs:5,fiber:0,fat:0.1},
+  wholeMilk:{name:'Lait entier',portion:150,calories:64,protein:3.3,carbs:4.8,fiber:0,fat:3.6},
+  endive:{name:'Endive',portion:100,calories:17,protein:1.2,carbs:3.2,fiber:1.5,fat:0.2},
+  artichoke:{name:'Artichaut cuit',portion:100,calories:гой,protein:2.9,carbs:10.5,fiber:5.4,fat:0.2},
+  turnip:{name:'Navet cuit',portion:100,calories:21,protein:0.7,carbs:4.7,fiber:2,fat:0.1},
+  mango:{name:'Mangue',portion:120,calories:60,protein:0.8,carbs:15,fiber:1.6,fat:0.4},
+  clementine:{name:'Clémentine',portion:100,calories:47,protein:0.9,carbs:12,fiber:1.7,fat:0.2},
+  cherries:{name:'Cerises',portion:100,calories:63,protein:1.1,carbs:16,fiber:2.1,fat:0.2},
+  plums:{name:'Prunes',portion:100,calories:46,protein:0.7,carbs:11.4,fiber:1.4,fat:0.3},
+  figs:{name:'Figues fraîches',portion:100,calories:74,protein:0.8,carbs:19,fiber:2.9,fat:0.3},
+  baguette:{name:'Baguette tradition',portion:50,calories:270,protein:9,carbs:56,fiber:2.7,fat:1.2},
+  ryeBread:{name:'Pain de seigle',portion:40,calories:259,protein:8.5,carbs:48,fiber:5.8,fat:3.3},
+  polenta:{name:'Polenta cuite',portion:150,calories:70,protein:1.6,carbs:15,fiber:1.5,fat:0.8},
+  darkChocolate:{name:'Chocolat noir 70 %',portion:15,calories:590,protein:7.8,carbs:34,fiber:11,fat:43},
+  honey:{name:'Miel',portion:10,calories:304,protein:0.3,carbs:82,fiber:0,fat:0},
+  dates:{name:'Dattes',portion:25,calories:282,protein:2.5,carbs:75,fiber:8,fat:0.4}
 };
 const presetButtons=document.getElementById('presetFoodButtons');
 const foodCategories=[
-  {title:'🥩 Viandes, poissons et œufs',keys:['egg','chicken','turkey','beef','ham','duck','salmon','tuna','sardines','shrimp','cod','mackerel','trout','hake','mussels']},
-  {title:'🌱 Protéines végétales',keys:['tofu','lentils','chickpeas','kidneyBeans','peas']},
-  {title:'🧀 Produits laitiers et fromages',keys:['greekYogurt','fromageBlanc','plainYogurt','skyr','milk','soyYogurt','goatCheese','cheese','mozzarella','feta','brie','ricotta','parmesan','camembert','comte']},
-  {title:'🥦 Légumes',keys:['tomato','cucumber','lettuce','broccoli','spinach','mushrooms','pepper','cauliflower','zucchini','cabbage','asparagus','eggplant','greenBeans','radish','celery','onion','garlic','carrot','beetroot','leek','pumpkin','fennel','peasCarrot']},
-  {title:'🍎 Fruits',keys:['avocado','strawberries','raspberries','blueberries','apple','banana','orange','lemon','pear','kiwi','grapes','peach','melon','pineapple']},
-  {title:'🍚 Féculents et céréales',keys:['rice','quinoa','oats','wholeBread','potato','pasta','wholePasta','couscous','bulgur','buckwheat']},
-  {title:'🥜 Oléagineux, graines et matières grasses',keys:['almonds','walnut','hazelnut','peanuts','cashews','pistachios','pumpkinSeeds','flaxSeeds','chiaSeeds','coconut','oliveOil','rapeseedOil','butter','cream','olives']}
+  {title:'🥩 Viandes, poissons et œufs',keys:['egg','chicken','turkey','beef','mincedBeef','pork','lamb','ham','duck','duckHam','salmon','tuna','cannedTuna','sardines','shrimp','cod','mackerel','trout','hake','sole','mussels']},
+  {title:'🌱 Protéines végétales',keys:['tofu','seitan','lentils','chickpeas','kidneyBeans','whiteBeans','flageolets','edamame','peas']},
+  {title:'🧀 Produits laitiers et fromages',keys:['greekYogurt','fromageBlanc','plainYogurt','skyr','cottageCheese','petitSuisse','milk','skimMilk','wholeMilk','soyYogurt','goatCheese','cheese','mozzarella','feta','brie','ricotta','parmesan','camembert','comte']},
+  {title:'🥦 Légumes',keys:['tomato','cucumber','lettuce','broccoli','spinach','mushrooms','pepper','cauliflower','zucchini','cabbage','asparagus','eggplant','greenBeans','radish','celery','onion','garlic','carrot','beetroot','leek','pumpkin','fennel','endive','artichoke','turnip','peasCarrot']},
+  {title:'🍎 Fruits',keys:['avocado','strawberries','raspberries','blueberries','apple','banana','orange','lemon','pear','kiwi','grapes','peach','melon','pineapple','mango','clementine','cherries','plums','figs','dates']},
+  {title:'🍚 Féculents et céréales',keys:['rice','quinoa','oats','wholeBread','baguette','ryeBread','potato','pasta','wholePasta','couscous','bulgur','buckwheat','polenta']},
+  {title:'🥜 Oléagineux, graines et matières grasses',keys:['almonds','walnut','hazelnut','peanuts','cashews','pistachios','pumpkinSeeds','flaxSeeds','chiaSeeds','coconut','oliveOil','rapeseedOil','butter','cream','olives','darkChocolate','honey']}
 ];
 const foodMoments={
   breakfast:['egg','greekYogurt','fromageBlanc','plainYogurt','skyr','milk','soyYogurt','oats','wholeBread','butter','cheese','mozzarella','feta','goatCheese','brie','ricotta','parmesan','camembert','comte'],
