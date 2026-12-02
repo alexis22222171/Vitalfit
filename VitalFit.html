@@ -50,8 +50,8 @@ button:active{transform:scale(.99)}
 <div id="mealPreviews" aria-live="polite"></div>
 <p id="photoName" class="small">Tu peux choisir plusieurs photos à la fois. Elles restent sur cet appareil.</p>
 <div style="margin-top:12px;background:#f1f7ee;padding:12px;border-radius:14px">
-<button type="button" id="analyzeFoodPhoto">🤖 Tester la reconnaissance IA (expérimental)</button>
-<p id="aiPhotoStatus" class="small" role="status">Premier test : reconnaissance du plat uniquement. Le modèle sera téléchargé une fois depuis internet puis utilisé dans ton navigateur. La photo ne sera pas envoyée.</p>
+<button type="button" id="analyzeFoodPhoto">🤖 Analyser les photos par l’IA</button>
+<p id="aiPhotoStatus" class="small" role="status">Analyse directement ici, sans changer de page. Le modèle est téléchargé une fois puis fonctionne dans ton navigateur ; les photos ne sont pas envoyées.</p>
 <div id="aiPhotoResults"></div>
 </div>
 <div class="card" style="margin-top:14px;background:#f8fbf6;box-shadow:none">
@@ -555,7 +555,7 @@ aiButton.addEventListener('click',async()=>{
    foodClassifier=await pipeline('image-classification','onnx-community/swin-finetuned-food101-ONNX',{dtype:'q4'});
   }
   const title=document.createElement('h4');title.style.color='var(--green)';title.textContent='Suggestions de l’IA';results.appendChild(title);
-  const note=document.createElement('p');note.className='small';note.textContent='Le modèle compare l’image à 101 types de plats connus. Les pourcentages sont des scores de classement, pas des probabilités garanties.';results.appendChild(note);
+  const note=document.createElement('p');note.className='small';note.textContent='Reconnaissance directement dans VitalFit : chaque photo est analysée sur cet appareil. Le modèle compare le plat à 101 catégories ; les scores sont indicatifs.';results.appendChild(note);
   for(let i=0;i<files.length;i++){
    status.textContent='Analyse de la photo '+(i+1)+' sur '+files.length+'…';
    const url=URL.createObjectURL(files[i]);
@@ -582,14 +582,10 @@ aiButton.addEventListener('click',async()=>{
   status.textContent=failed===0?'Analyse terminée pour '+succeeded+' photo(s). Confirme toujours le plat et sa composition toi-même.':succeeded+' photo(s) analysée(s), '+failed+' échec(s). Tu peux réessayer les photos concernées.';
  }catch(err){
   console.error(err);status.textContent='Le modèle n’a pas pu démarrer. Vérifie ta connexion internet et réessaie. Les photos ne sont pas envoyées par VitalFit.';
- }finally{aiButton.disabled=false;aiButton.textContent='🤖 Tester la reconnaissance IA (expérimental)';}
+ }finally{aiButton.disabled=false;aiButton.textContent='🤖 Analyser les photos par l’IA';}
 });
 </script>
 
-<style>
-#nutrilens-live-link{position:fixed;z-index:9999;right:16px;bottom:16px;display:block;padding:13px 18px;border-radius:999px;background:#397451;color:#fff;text-decoration:none;font-weight:700;box-shadow:0 4px 18px #183d2870}
-#nutrilens-live-link:focus{outline:3px solid #f4c95d;outline-offset:3px}
-</style>
-<a id="nutrilens-live-link" href="./nutrilens/" aria-label="Ouvrir NutriLens, test de reconnaissance alimentaire">🥑 Tester NutriLens</a>
+
 </body>
 </html>
