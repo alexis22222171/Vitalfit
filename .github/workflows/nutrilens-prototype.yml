@@ -32,8 +32,6 @@ jobs:
         run: for file in scripts/*.mjs; do node --check "$file"; done
       - name: Run unit tests
         run: npm test
-      - name: Build prototype
-        run: npm run build
       - name: Restore cached ONNX model files
         uses: actions/cache@v4
         with:
@@ -41,5 +39,15 @@ jobs:
           key: nutrilens-models-${{ hashFiles('prototype-nutrilens/scripts/fetch-model-assets.mjs') }}
       - name: Download real ONNX model files
         run: npm run assets:fetch
+      - name: Download USDA FNDDS and local vocabulary sources
+        run: npm run assets:fetch:prep
+      - name: Extract USDA FNDDS dataset
+        run: mkdir -p tools/data/fndds && unzip -q tools/data/fndds.zip -d tools/data/fndds
+      - name: Generate and validate local nutrition database
+        run: npm run data:build
+      - name: Validate model and nutrition assets
+        run: npm run assets:check
+      - name: Build prototype with generated local assets
+        run: npm run build
       - name: Execute Swin Food-101 with a synthetic image tensor
         run: npm run models:smoke
