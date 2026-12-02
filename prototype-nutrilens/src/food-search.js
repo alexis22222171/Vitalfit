@@ -9,10 +9,11 @@ export function normalizeFoodSearch(value) {
   .trim();
 }
 
-export function searchLocalFoods(foods, query, limit = 40) {
- const tokens = normalizeFoodSearch(query).split(/\s+/).filter(Boolean);
+export function searchLocalFoods(foods, query, limit = 100) {
+ const tokens = normalizeFoodSearch(query).split(/\\s+/).filter(Boolean);
  return (Array.isArray(foods) ? foods : []).filter((food) => {
-  const words = normalizeFoodSearch(food?.name).split(/\s+/).filter(Boolean);
+  const searchable = [food?.name, ...(Array.isArray(food?.aliases) ? food.aliases : [])];
+  const words = searchable.flatMap(value => normalizeFoodSearch(value).split(/\\s+/).filter(Boolean));
   return tokens.every((token) => words.some((word) => word.startsWith(token)));
  }).slice(0, Math.max(0, limit));
 }
