@@ -116,7 +116,6 @@ button:active{transform:scale(.99)}
 </div>
 <p id="exerciseProgress" class="small">0 / 11 exercices terminés</p>
 <button class="secondary" id="validateExerciseSession" style="display:none">Valider ma séance · +25 kcal estimées</button>
-<button class="secondary" id="resetExercises">Réinitialiser la séance</button>
 </section>
 <p class="message">✨ Chaque petit pas compte. Fais à ton rythme !</p>
 <footer>VitalFit · Mon bien-être, à mon rythme 💚<br>Version personnelle de test</footer>
@@ -268,7 +267,6 @@ document.getElementById('timerStart').addEventListener('click',()=>{
 });
 document.getElementById('timerReset').addEventListener('click',()=>{timerElapsed=0;timerStartedAt=null;if(timerInterval)clearInterval(timerInterval);timerInterval=null;document.getElementById('timerStart').textContent='Démarrer';updateTimer();});
 document.getElementById('validateExerciseSession').addEventListener('click',()=>{if(state.done.length!==11)return;state.exerciseCalories=(state.exerciseCalories||0)+25;state.exerciseSessions=(state.exerciseSessions||0)+1;state.done=[];save();renderExercises();render();document.getElementById('exerciseProgress').textContent='Séance validée ! Tu peux recommencer quand tu le souhaites.';});
-document.getElementById('resetExercises').addEventListener('click',()=>{state.done=[];save();renderExercises();render();});
 
 const photoInput=document.getElementById('mealPhoto');
 const previews=document.getElementById('mealPreviews');
