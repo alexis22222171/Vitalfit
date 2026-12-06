@@ -86,7 +86,7 @@ button:active{transform:scale(.99)}
     <div class="energy-track" aria-label="Comparaison des calories mangées et brûlées"><div class="energy-eaten" id="energyEatenBar" style="width:0%"></div><div class="energy-burned" id="energyBurnedBar" style="width:0%"></div></div>
     <div class="small" id="energySessions">0 séance validée aujourd’hui</div>
   </div>
-  <p class="small">Les calories des exercices sont une estimation indicative (25 kcal par séance complète). Ce compteur ne représente pas le déficit calorique total : le métabolisme et les activités quotidiennes comptent aussi.</p>
+  <p class="small">Les calories des exercices sont des estimations indicatives : 25 kcal par séance complète de renforcement, environ 60 kcal pour 8 min de vélo et 65 kcal pour 8 min de rameur (effort modéré, personne d’environ 70 kg). Ce compteur ne représente pas le déficit calorique total : le métabolisme et les activités quotidiennes comptent aussi.</p>
 </div>
 </section>
 
@@ -116,6 +116,26 @@ button:active{transform:scale(.99)}
 </div>
 <p id="exerciseProgress" class="small">0 / 11 exercices terminés</p>
 <button class="secondary" id="validateExerciseSession" style="display:none">Valider ma séance · +25 kcal estimées</button>
+</section>
+
+<section class="card">
+ <h3>🚴 Mes activités cardio</h3>
+ <p class="small">Estimations pour 8 minutes à intensité modérée, pour une personne d’environ 70 kg. La dépense réelle varie selon le poids et l’effort.</p>
+ <div class="exercise" style="align-items:center;margin-bottom:10px">
+  <div class="exercise-info">
+   <strong>🚴 Vélo d’appartement · 8 min</strong>
+   <p class="small">Environ 60 kcal brûlées</p>
+   <button type="button" id="validateBike" style="width:100%">Valider mes 8 min · +60 kcal</button>
+  </div>
+ </div>
+ <div class="exercise" style="align-items:center">
+  <div class="exercise-info">
+   <strong>🚣 Rameur · 8 min</strong>
+   <p class="small">Environ 65 kcal brûlées</p>
+   <button type="button" id="validateRowing" style="width:100%">Valider mes 8 min · +65 kcal</button>
+  </div>
+ </div>
+ <p id="cardioStatus" class="small" role="status" aria-live="polite"></p>
 </section>
 <p class="message">✨ Chaque petit pas compte. Fais à ton rythme !</p>
 <footer>VitalFit · Mon bien-être, à mon rythme 💚<br>Version personnelle de test</footer>
@@ -267,6 +287,14 @@ document.getElementById('timerStart').addEventListener('click',()=>{
 });
 document.getElementById('timerReset').addEventListener('click',()=>{timerElapsed=0;timerStartedAt=null;if(timerInterval)clearInterval(timerInterval);timerInterval=null;document.getElementById('timerStart').textContent='Démarrer';updateTimer();});
 document.getElementById('validateExerciseSession').addEventListener('click',()=>{if(state.done.length!==11)return;state.exerciseCalories=(state.exerciseCalories||0)+25;state.exerciseSessions=(state.exerciseSessions||0)+1;state.done=[];save();renderExercises();render();document.getElementById('exerciseProgress').textContent='Séance validée ! Tu peux recommencer quand tu le souhaites.';});
+function validateCardio(name,calories){
+ state.exerciseCalories=(state.exerciseCalories||0)+calories;
+ state.exerciseSessions=(state.exerciseSessions||0)+1;
+ save();render();
+ document.getElementById('cardioStatus').textContent=name+' validé : +'+calories+' kcal ajoutées au compteur.';
+}
+document.getElementById('validateBike').addEventListener('click',()=>validateCardio('Vélo d’appartement · 8 min',60));
+document.getElementById('validateRowing').addEventListener('click',()=>validateCardio('Rameur · 8 min',65));
 
 const photoInput=document.getElementById('mealPhoto');
 const previews=document.getElementById('mealPreviews');
